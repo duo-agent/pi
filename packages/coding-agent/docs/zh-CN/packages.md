@@ -56,7 +56,7 @@ my-pi-package/
 └── themes/
 ```
 
-没有 `pi` 清单时，Pi 从这些目录中发现 TypeScript 和 JavaScript 扩展、技能目录、Markdown 提示词和 JSON 主题。
+没有 `pi` 清单（`package.json` 中的 `pi` 对象）时，Pi 从这些目录中发现 TypeScript 和 JavaScript 扩展、技能目录、Markdown 提示词和 JSON 主题。
 
 当资源位于其他位置或需要过滤时，使用显式清单：
 
