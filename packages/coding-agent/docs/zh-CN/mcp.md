@@ -14,6 +14,8 @@ pi mcp list
 pi
 ```
 
+注意：`--` 是分隔符，后面是启动服务器的命令，不是 `pi mcp add` 的选项。
+
 对于远程服务器：
 
 ```bash
@@ -65,7 +67,7 @@ Pi 从 `~/.pi/agent/mcp.json` 读取用户级服务器，从 `.pi/mcp.json` 读�
 
 在 `mcp.json` 中添加 `"$schema": "https://pi.dev/schemas/mcp.schema.json"` 以启用编辑器校验和补全。Pi 在加载时保留未知字段，因此拼错的字段名会静默改变行为；架构会在编辑器中标记它。
 
-Stdio 服务器使用 `command`、`args`、`env` 和 `cwd`。相对 `cwd` 值相对于会话目录解析。`command`、参数或 `cwd` 中的前导 `~/` 表示主目录。
+Stdio 服务器使用 `command`、`args`、`env` 和 `cwd`。`cwd` 值相对于会话目录解析。`command`、参数或 `cwd` 中的前导 `~/` 表示主目录。
 
 HTTP 服务器使用 `url`、`headers`、`oauth`（参见[使用 OAuth 认证](#authenticate-with-oauth)）和 `auth`（参见[发送提供方令牌而不是 OAuth](#send-a-provider-token-instead-of-oauth)）。不支持旧版 SSE 传输。
 
