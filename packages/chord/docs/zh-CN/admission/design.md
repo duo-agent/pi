@@ -166,8 +166,8 @@ host.serve(Transcript, ({ session, conversation }, principal, level, self) =>
 
 Max打开`01jf`：他的成绩单尝试问`SessionAccess { 01jf, max }`，服务器回答`deny`，他看到"没有
 访问"。 Tanja分享它：家庭应用程序的入口更改，`Apps`重新编译，派生答案`allow("read")`，他的
-尝试醒来，他得到`viewer`。 她撤回它：`deny`，他的尝试被密封，他的参考显示"失败
-{否认}`。
+尝试醒来，他得到`viewer`。 她撤回它：`deny`，他的尝试被密封，他的参考显示`failed
+{ denied }`。
 
 ## 8. 构建必须具有的测试
 

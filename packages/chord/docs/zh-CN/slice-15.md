@@ -6,9 +6,9 @@
 每个决定都折叠成`design.md`(§5, §6, §7, §22, §23, §10) 并在`decisions.md`中列出（"切片15"）。
 
 **首先阅读全文：**`design.md`(all)、`slices.md`、根`AGENTS.md`部分"ChordV2代码样式"；
-来源：`src/contracts/{declare,contract,history,evolve,accepts,fingerprint,schema}.ts``'src/host/{admission，attempt,
-members,object,reference,reference-source,reference-events,adapted,staging,named-query}。ts`, `src/远程/{hold,提供者,
-远程对象，副本}。ts`, `src/链接/{消息，二进制，文本}。ts`, `src/反应/挂钩.ts`, `src/tui/范围。ts`,
+来源：`src/contracts/{declare,contract,history,evolve,accepts,fingerprint,schema}.ts``src/host/{admission,attempt,
+members,object,reference,reference-source,reference-events,adapted,staging,named-query}.ts`, `src/remote/{hold,provider,
+remote-object,replica}.ts`, `src/link/{message,binary,text}.ts`, `src/react/hooks.ts`, `src/tui/scope.ts`,
 `src/store/{reads,read,skip,read-plan}.ts`，`src/host/host.ts`（心跳），`src/link/channel.ts`。
 
 **在§7的每个测试通过时完成，Chord的套件，`npm run check`，apps/p3和apps/p2的检查和套件通过
@@ -83,8 +83,8 @@ type Names = GrantableName<typeof Canvas>; // "history" | "reported" | "add" | "
 
 ### 1.3工厂和尝试
 
-- 工厂返回每个成员。 可授予状态或事件成员是**builder**`() => watchable`('()=>
-  EventMember`), called right after the factory returns, with declarations still open (it may `self.派生`,
+- 工厂返回每个成员。 可授予状态或事件成员是**builder**`() => watchable`(`() =>
+  EventMember`), called right after the factory returns, with declarations still open (it may `self.derive`,
   `self.liveQuery`，`self.get`），并且仅在授予时。 可授予方法是一个函数，只有在授予时才公开。
 - 一个没有被授予的成员永远不会被建立，从来没有检查过"一个函数"，从来没有发送。
 - 成员检查针对授予的形状运行：普通成员和授予的成员。

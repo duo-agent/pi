@@ -759,8 +759,8 @@ export const Panels = defineRegistry<Panel, readonly Panel[]>("app.panels", { ve
 kind在`kinds.<kind>.hostPackages`中的模块。 当应用程序以打破插件的方式更改其API时，它会添加
 `/v2`并保持`/v1`作为一个薄层在它一段时间;一旦`/v1`去了，一个插件导入它无法构建
 "@app/api/v1不可用：这个应用程序提供了v2"，单独的插件，消息说什么改变。 一个方面
-使用一个版本。 合同应用程序承诺其他人在API中重新导出（'export{Notes}from
-"../../插件/注释/合同。ts"`), so a plugin built against ``v1'保存v1的合约文件。
+使用一个版本。 合同应用程序承诺其他人在API中重新导出（`export { Notes } from
+"../../plugins/notes/contract.ts"`), so a plugin built against `/v1`v1'保存v1的合约文件。
 
 ## 插件的应用程序船舶
 

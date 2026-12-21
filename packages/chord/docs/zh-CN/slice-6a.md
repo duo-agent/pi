@@ -133,7 +133,7 @@ Facet的设置只声明`host.serve`和`host.references`（`self.contribute`随sl
 
 -**插槽和手柄。**对象（`ChordObject`）每个声明的文档名称（跟踪器，存储的
   版本和指纹，引脚）和线路。 每次尝试的`self.state(def)`返回一个绑定到
-  尝试的印章令牌和定义的版本;旧句柄保留他们的令牌和版本（R15：旧代码）
+  尝试的印章 token 和定义的版本;旧句柄保留他们的 token 和版本（R15：旧代码）
   一个槽迁移过去它的版本抛出，每个读取和草稿一个整数比较）。 同名有更高
   版本在访问时迁移（在内存中也是如此）;具有另一个指纹的相同版本是`broken`;一个翻转
   `keyed`或`persist`为`broken`。 每次尝试都会检查"声明两次"。
@@ -161,7 +161,7 @@ Facet的设置只声明`host.serve`和`host.references`（`self.contribute`随sl
 
 ### 1.3海豹围栏（决定"海豹围栏"）
 
--**令牌。**每个尝试都有一个seal令牌;每个作业运行调用它自己的（对于`ctx.state.change`和它的
+-**token。**每个尝试都有一个seal token;每个作业运行调用它自己的（对于`ctx.state.change`和它的
   结果）。
 -**在使用：**密封后，通过尝试的手柄的新工作被拒绝与`released`：`self.tx`，`ctx.get`
   （它首先检查呼叫的中止信号，在创建任何东西之前），作业开始，例程开始。 尝试的
@@ -228,7 +228,7 @@ Facet的设置只声明`host.serve`和`host.references`（`self.contribute`随sl
   在后端，写在步骤的事务中;`store.outbox`是没有发件箱（类型化）的`undefined`。 那家商店
   持续一个楼层（在N打开时为N，由`trim`推进）：`store.outbox.read(afterSeq, limit, ctx)`返回
   `{ seq, writes }[]`在当前的`format`（旧的向前走，一个较新的拒绝与数据完好无损）为
-  `floor <= afterSeq <= lastSeq`并拒绝任何其他`afterSeq`（`invalid/args`）;'存储。发件箱。修剪(通过),
+  `floor <= afterSeq <= lastSeq`并拒绝任何其他`afterSeq`（`invalid/args`）;`store.outbox.trim(throughSeq,
   ctx)` is idempotent, rejects beyond `lastSeq`，不接受seq并在提交队列之外运行（由
   后端）。 没有可插拔编码。
 
@@ -282,8 +282,8 @@ take the object's line
 ## 5. 表格
 
 - `defineTable(name, { version, columns, key, indexes? })`（更高版本通过`evolveTable`，第9节）。 `columns`是L1助手的平记录
-  受限子集：`str()`、`int()`、`bool()`、`num()`、`opt(...)`和`json(schema,{version,
-  迁移？ }）`; defaults as `int（{默认值：0}）`; no nesting outside `json（。..）'（类型和声明）。 键，索引
+  受限子集：`str()`、`int()`、`bool()`、`num()`、`opt(...)`和`json(schema, { version,
+  migrate? })`; defaults as `int({ default: 0 })`; no nesting outside `tx.get(table, key)`（类型和声明）。 键，索引
   列和`orderBy`列是非`opt` `str`或`int`列。 每个索引都以主键结尾。
 - `self.table(Def)`仅在具有空参数的`local`类型的工厂中（p3;类型错误和声明错误）,
   每个表名每个对象一次。
@@ -321,8 +321,8 @@ take the object's line
   （`{ id }`，`{ path, entry }`）;其他或缺失字段失败`invalid/args`。 对另一个表的查询被拒绝。
 -**游标**是绑定到表，顺序列和方向的不透明字符串;解码一个是信任边界
   (`invalid/args`)。
--**内部`self.tx`**：表句柄第一（另一个对象被拒绝）;读取async：`tx。页（表，q，限制,
-  {之后？ })` and `tx。行(表,q)` read committed rows, stable for the transaction; `tx.get(table,key)`复盖
+-**内部`self.tx`**：表句柄第一（另一个对象被拒绝）;读取async：`tx.page(table, q, limit,
+  { after? })` and `tx.rows(table, q)` read committed rows, stable for the transaction; `rename | add | drop | json`复盖
   事务自己的`put`/`update`/`delete`（`where`和`set`的一个赋值器，也用于叠加）;
   在表上的`updateWhere`/`deleteWhere`之后，其上的`tx.get`抛出`invalid/read_after_bulk`（W10）。
 
@@ -369,12 +369,12 @@ take the object's line
 -**渴望迁移：`evolveTable`**（决定"第二个规格审查：多数"；所有四个审查者都接受它；
   派生的添加和删除被撤回：v1的存储不能从v3的声明中重建v2的列）:
 
-  ``'ts
-  const EditsV1=defineTable("edits",{version:1,columns:{id:str(),file:str(),at:int()},key:["id"]});
-  const EditsV2=evolveTable（EditsV1，（t）=>
-    t.rename（"文件"，"路径"）。添加("dir",str({默认:""})).rows((row)=>({dir:dirname(row.路)})));
-  const EditsV3=evolveTable（EditsV2，（t）=>t.drop（"dir"）。索引("by_path",["path","at"]));
-  主机。serve(FileHistoryStore,(_,self)=>{const)=self。表（EditsV3）;...}）;
+  ```ts
+  const EditsV1 = defineTable("edits", { version: 1, columns: { id: str(), file: str(), at: int() }, key: ["id"] });
+  const EditsV2 = evolveTable(EditsV1, (t) =>
+    t.rename("file", "path").add("dir", str({ default: "" })).rows((row) => ({ dir: dirname(row.path) })));
+  const EditsV3 = evolveTable(EditsV2, (t) => t.drop("dir").index("by_path", ["path", "at"]));
+  host.serve(FileHistoryStore, (_, self) => { const edits = self.table(EditsV3); … });
   ```
 
   -**历史。**`defineTable(name, { version, columns, key, indexes? })`是一个完整写入的基础（没有`migrations`
@@ -393,9 +393,9 @@ take the object's line
     因此，一个步骤可能会读取其版本下降的列并填充其版本添加的列。
   -**每个版本提交N：**（A）数据步骤之前的编辑为DDL加`table { version: N, state: "migrating" }`,
     一个提交；数据步骤的块；（Z）最后一个块（或`update`）与步骤后的编辑，它们的索引
-    变化和`state: "ready"`，一次提交。 没有数据步骤:(A)和(Z)是一个提交. 记录写道`'alter
-    {表,版本,编辑}` per column edit (`rename/add/drop/json`), `index`/`dropIndex`, `table{版本,
-    state,columns,key,fingerprint}`; the applier renders DDL from them. Resume at `version N,m'`(A)为
+    变化和`state: "ready"`，一次提交。 没有数据步骤:(A)和(Z)是一个提交. 记录写道`alter
+    { table, version, edit }` per column edit (`decodeJsonl(bytes: AsyncIterable<Uint8Array>)`), `index`/`dropIndex`, `table { version,
+    state, columns, key, fingerprint }`; the applier renders DDL from them. Resume at `version N, migrating`(A)为
     完成；步骤继续；然后(Z);N+1仅在N为`ready`之后开始。
   -**数据步骤：**`rows`是同步和纯的；它得到该版本的类型行（`json(...)`单元格迁移到
     访问该版本的列版本），并返回非键列的补丁（仅`{}`邮票`$v`;一个键或
@@ -473,12 +473,12 @@ take the object's line
   同步状态不在其中;未加载的插件表沿行进。
 
   ```
-  {"种类":"清单","格式":1,"lastSeq":4812,"模式":1}
-  {"kind":"table","table":"session:file-history.store:edits","version":4,"state":"ready","columns":{...},"key":["id"]}
-  {"kind":"put","table":"session:file-history.store:{","row":{...},"v":4,"columns":{"meta":1}}
+  {"kind":"manifest","format":1,"lastSeq":4812,"schema":1}
+  {"kind":"table","table":"session:file-history.store:edits","version":4,"state":"ready","columns":{…},"key":["id"]}
+  {"kind":"put","table":"session:file-history.store:edits","row":{…},"v":4,"columns":{"meta":1}}
   {"kind":"index","table":"session:file-history.store:edits","name":"by_path","columns":["path","at"]}
-  {"种类":"文件。创建","记录":{...},"基础":{...}
-  {"种":"结束","写":10061}
+  {"kind":"document.create","record":{…},"base":{…}}
+  {"kind":"end","writes":10061}
   ```
 
 - 它在其第一个`next()`处获取提交队列并保持它，直到迭代结束，抛出，关闭
@@ -490,8 +490,8 @@ take the object's line
   上面和`end`计数;它拒绝非空后端（一个与商店的表）和`end`之后的部分;
   使用副本的applier（一个用于导入、引导和引导的代码路径）在一个后端事务中应用所有内容。
   batch apply）并返回清单的`lastSeq`处的商店，其发件箱（如果询问）从它之后开始。
-- 编码是可插拔的：商店产生并接受部分;它提供普通的JSONL（'encodeJsonl（parts）:
-  AsyncIterable<Uint8Array>`, `decodejsonl(bytes:AsyncIterable<Uint8Array>)')。
+- 编码是可插拔的：商店产生并接受部分;它提供普通的JSONL（`encodeJsonl(parts):
+  AsyncIterable<Uint8Array>`, `json(...)`)。
 
 ## 14. 基准和测试
 
@@ -547,7 +547,7 @@ take the object's line
    `retire`，一冷`get`/`watch`/`keys`)被拒绝`released`。 一个已经密封的尝试的活失败被忽略.
 5. **印章处的作业：**已承认提交的分阶段更改被采用到对象中（第1.3节）。 跑步切断
    通过其尝试的密封结束`failed { aborted, reason: "restart" }`（设计§15的原因，现在也是"尝试
-   在对象继续时结束"）；其结果事务在对象的行上运行，该行由运行自己的令牌围起来
+   在对象继续时结束"）；其结果事务在对象的行上运行，该行由运行自己的 token 围起来
    （对象拥有的事务路径，而不是尝试）。 一个`finish`密封中途被拒绝在步骤和
    重试下一次现场尝试，不算作五次失败之一。 运行状态更改入场关闭
    当`run`返回;变化已经承认漏，然后结果被记录。

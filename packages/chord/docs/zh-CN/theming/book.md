@@ -72,7 +72,7 @@ export default defineFacet((host, self) => {
 当应用程序改进一个组件时，每个插件都会在应用程序下一次重新启动后显示改进，而不会被
 重建。 改变形状的组件不兼容得到一个新的API版本，就像任何API一样。
 
-# 看起来像令牌{#tokens lede="One set of variables that the app's components and every plugin's CSS read."}
+# 看起来像 token{#tokens lede="One set of variables that the app's components and every plugin's CSS read."}
 
 应用程序的样式表（base bundle的一部分）将外观定义为页面根上的CSS自定义属性:
 
@@ -197,7 +197,7 @@ export default defineFacet((_host, self) => self.contribute(Themes, solarized));
 
 插件不能更改应用程序的基本样式表或其组件：这些是基本代码，由应用程序的
 释放。 它可以贡献一个主题（应用程序的外观，重新值），用范围内的CSS样式自己的部分，读取
-令牌，并通过像`Panels`这样的注册表放置UI。 这一行使一个页面与20个插件保持一致。
+token，并通过像`Panels`这样的注册表放置UI。 这一行使一个页面与20个插件保持一致。
 二十个作者，并保持一个坏的插件打破每个人的布局。
 
 # 开放问题{.epilogue lede="What this proposal leaves to decide."}
@@ -217,7 +217,7 @@ export default defineFacet((_host, self) => self.contribute(Themes, solarized));
 | --- | --- | --- |
 | 共享组件(web) | `@acme/app/v3/web` | React组件，基包中的一个实例 |
 | 共享组件（终端） | `@acme/app/v3/tui` | 应用程序的终端组件和`theme`查找 |
-| 设计令牌 | 应用程序的基本样式表 | `:root`上的CSS自定义属性 |
+| 设计 token | 应用程序的基本样式表 | `:root`上的CSS自定义属性 |
 | 插件样式 | 插件中的`*.module.css` | 作用域的类名，随facet的脚本一起提供 |
 | `Themes` | `@acme/app/v3`(共享) | 主题数据的注册表，由两个表面读取 |
 | 主题插件 | `plugins/<name>.web.ts`、`.tui.ts`或一个目录 | 贡献一个`Theme` |

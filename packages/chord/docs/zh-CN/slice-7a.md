@@ -33,8 +33,8 @@ M§),`design.md`,`decisions.md`(2026-10-28/29的条目:"没有客户端提供程
 
 - `FailureCause`增益`{ kind: "waiting"; error }`（无`retryAt`）。 电线的`failed`原因模式携带它;
   固定列表及其测试变化;`PROTOCOL_VERSION`保持1。
-- M§2的表的映射：`loading`用于激活，未发布，无链接（和`installing`，7b）;'失败
-  {waiting}`for not served,version,compose,and a dependent which dependency failed.
+- M§2的表的映射：`loading`用于激活，未发布，无链接（和`installing`，7b）;`failed
+  { waiting }`for not served,version,compose,and a dependent which dependency failed.
 - 远程拒绝未送达/版本是`failed { waiting }`而不是`broken`;提供者保留拒绝
   持有（今天这样做），消费者永远不会自己重试（没有退避）。
 

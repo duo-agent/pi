@@ -103,8 +103,8 @@ const Info = local("app.session-info", {
 
 ### 进化(Q10)
 
-历史记录从完整写入的基础开始（具有显式版本的`remote()`/`local()`）。 '进化(prev,(e)=>
-e...)` appends the next version (`prev。版本+1`)与结构化编辑:
+历史记录从完整写入的基础开始（具有显式版本的`remote()`/`local()`）。 `evolve(prev, (e) =>
+e...)` appends the next version (`prev.version + 1`)与结构化编辑:
 
 | 编辑 | 意义 |
 | --- | --- |

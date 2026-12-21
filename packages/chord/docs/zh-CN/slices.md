@@ -196,8 +196,8 @@
   （`host/sorted-splices.ts`），与SQL列表共享的拼接操作（`host/list-ops.ts`），读者广义
   (`host/query-reader.ts`),`bool`索引列(`store/table.ts`,`columns.ts`);例87;
   `test/bench/ordered-list.ts`。
--**订购来源超过业主的价值**（建于2026-12-01，没有自己的切片；ERDL-1381）："自我。订购(附,
-  {项目}）` (`host/有序源。ts'：它的类型化观察者和调用，每次调用一次应用），每个窗口
+-**订购来源超过业主的价值**（建于2026-12-01，没有自己的切片；ERDL-1381）：`self.ordered(attach,
+  { project })` (`store/cache.ts`：它的类型化观察者和调用，每次调用一次应用），每个窗口
   只投影它显示的值，第一个超过它的结束和搜索的探针（`host/ordered-window.ts`），
   `project`抛出失败的列表作为列表的映射（`host/ordered-list.ts`），源的和列表的
   应用失败调用后，微掩码上报告失败(`host/read-declarations.ts`)；示例92。
@@ -209,8 +209,8 @@
   (`tx.check`,`store/cache-check.ts`);索引形式(`contracts/cache-forms.ts`);`cached(cachedFacts(...))`
   构件(`contracts/cached.ts`、`host/cached-member.ts`、`host/cached-table.ts`)；实施例90;
   `test/bench/cache.ts`。
--**缓存的记录和单行条目**（构建于2026-12-01，没有自己的切片;ERNDL-1380）：`self。缓存（表，{
-  列？，地图，模式？，实习生？，索引？，命令？ }）` keeps the owner's record of each row (`store/缓存。ts'：该
+-**缓存的记录和单行条目**（构建于2026-12-01，没有自己的切片;ERNDL-1380）：`self.cache(table, {
+  columns?, map, schema?, intern?, indexes?, ordered? })` keeps the owner's record of each row (`store/cache.ts`：该
   路由字段检查存储的值，`FitsExactly`为`cached`成员的模式，记录与
   `sameJson`),`intern`有无`map`;一行的索引条目作为`OneRow`(`store/cache-index.ts`);`put`
   读取行自己的字段(`store/rows.ts`)；示例91；`test/bench/cache.ts`的条目、整体和记录部分。
@@ -218,8 +218,8 @@
   （`store/cache-ordered.ts`），每个表回读一个语句，键绑定为一个JSON数组
   （`store/cache-step.ts`，`TableSql.getManyColumns`），更改的密钥计算一次；`test/bench/cache.ts`的部分和
   成本部分；每个部件的目标重新说明（`benchmarks.md`，设计§10）。
--**由`where`**保存的缓存行（建于2026-12-02，没有自己的切片；ERNDL-1390）："自我。缓存（表，{
-  where})` keeps only the rows storing its values, its columns cached or not (`store/cache。ts` `holds'，负载
+-**由`where`**保存的缓存行（建于2026-12-02，没有自己的切片；ERNDL-1390）：`self.cache(table, {
+  where })` keeps only the rows storing its values, its columns cached or not (`host/ordered-source.ts` `holds`，负载
   通过它的列的表索引然后是键，`cache-step.ts`的回读将它外部的一行视为不存在）;
   `cachedFacts`'`where`（`contracts/cached.ts`，在`host/cached-member.ts`中比较）;索引读取'`where`术语
   一元`+`；`test/bench/cache.ts`的存档部分；实施例94.
@@ -237,7 +237,7 @@
 -**更改输入上的有序成员**(建于2026-12-02，没有自己的切片；ERDL-1399):
   `self.ordered(over, attach)`和`self.ordered(over, attach, { project })`在一个可写（`orderedOver`，也在
   staging)，为每个新值重新启动它的源a依赖项(`host/ordered-source.ts`:`OrderedAttaching`,
-  `#movedOn`，`#restart`，`reconcile`，每输入一个令牌`inputKey`），它的窗口作为第一页再次启动
+  `#movedOn`，`#restart`，`reconcile`，每输入一个 token`inputKey`），它的窗口作为第一页再次启动
   （`host/ordered-window.ts`：`sourceRestarted`，`restart`，`opening`），并通过他们的列表移动到新的读取
   输入（`host/ordered-list.ts`，A `more`首先调和输入;`OrderedRead.input`在`host/list-requests.ts`,
   被暂停列表删除）;在`test/host/ordered-source.test.ts`，`ordered-window.test.ts`和
@@ -363,8 +363,8 @@
   相同的规则（`testing.ts`）。 测试在`test/node/plugins/discover.test.ts`，`install.test.ts`，`build.test.ts`,
   `watcher.test.ts`,`plugins.test.ts`,`testing.test.ts`;例102;决定"一个插件是一个文件夹
   存储库"。
--**单独获取**（建于2026-12-15，没有自己的切片；ERDL-1737）`'fetchPlugin（source，dir，ctx，{npmCommand,
-  maxUnpackedBytes})` in `node/plugins/install.ts`, `installPlugin的fetch half(git的浅fetch of a ref,npm's
+-**单独获取**（建于2026-12-15，没有自己的切片；ERDL-1737）`fetchPlugin(source, dir, ctx, { npmCommand,
+  maxUnpackedBytes })` in `node/plugins/install.ts`, `installPlugin`的fetch half(git的浅fetch of a ref,npm's
   包与`--ignore-scripts`拒绝在其存档的字节解压缩，然后提取），写入
   存储库到一个文件夹中，而不是其他任何东西;进程组中的每个安装命令（`command.ts`;一棵树
   通过Windows上的`taskkill`）杀死和等待，它的杀手也在中止时，它的输出有界到64KiB的尾巴。

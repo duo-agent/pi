@@ -82,8 +82,8 @@ await shell.start({ command: "npm test", author }, ctx, { key: requestId });
 - `defineJob(name, { version, args, result, state?, concurrency?, accepts?, persist? })`：`args`关闭（类似方法
   参数：在`start`用编译的验证器（`invalid/args`）检查；`result`未验证（提供者的）;
   `state`一个单例文档定义;`concurrency`一个正整数;`accepts`在声明时检查（形状,
-  仅限旧版本）并在slice7中使用。 `persist`现在有它的最终形状，'persist:{resume:"rerun|`
-  "放弃"}` (resume required, Durable's wording), and is refused in this slice (`not在切片6`之前支持）
+  仅限旧版本）并在slice7中使用。 `persist`现在有它的最终形状，'persist:{resume:"rerun|`persist: { resume: "rerun" |
+  "abandon" }` (resume required, Durable's wording), and is refused in this slice (`not supported before slice 6`之前支持）
   而不是默默地留在记忆中。
 - 对象工厂中的`self.job(Job, { run, finish? })`：每个对象的每个作业名称一次;返回`JobHandle`。
 - 每个运行状态文档是Chord的：每个作业的内部键控句柄（以作业命名，按运行id键控）,

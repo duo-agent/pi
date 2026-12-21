@@ -66,8 +66,8 @@ await ctx.state.change((d) => { d.output = text; }, ctx, { persistence: { kind: 
 - 它从2开始（id1是Durable的根对话）。 它饱和在`Number.MAX_SAFE_INTEGER`：一个明确的写
   该id被接受，持久化的值保持`MAX_SAFE_INTEGER`，每晚`mintId`拒绝"ID空间是
   耗尽"，并且饱和分配器处的Chord创建拒绝其自己的提交（1.4）。
-- 每个提交在其写入应用后，为发件箱提交（`{seq，nextId）获取分配器的值一次,
-  写入}`) and the metadata row (mints meanwhile only raise it further); an export reads it once with `lastSeq`;
+- 每个提交在其写入应用后，为发件箱提交（`{ seq, nextId,
+  writes }`) and the metadata row (mints meanwhile only raise it further); an export reads it once with `lastSeq`;
   archive manifest的`nextDocumentId`是`nextId`;import和batch apply恢复它，所以每个id上面都有一个副本薄荷糖
   它成立。
 
@@ -131,8 +131,8 @@ await ctx.state.change((d) => { d.output = text; }, ctx, { persistence: { kind: 
 ### 1.6存档和批处理应用
 
 -**格式1增益**（没有部署）：`document.create`携带`history`，`retiredAt?`和`meta`;a
-  `document.revision { id, seq, content }`(`content`一`DocumentContent`:`{ kind: "base", version, value }`或'{种:
-  "delta",version,ops}')part per keep revision,in seq order after its create;for
+  `document.revision { id, seq, content }`(`content`一`DocumentContent`:`{ kind: "base", version, value }`或`{ kind:
+  "delta", version, ops }`)part per keep revision,in seq order after its create;for
   实时`none`和`latest`记录仅导出当前基数及其增量（作为6a）;一个退役的`latest`记录
   仅作为其记录导出（无基数：其内容在退休时被删除）；对于`rewindable`，每次修订,
   包括退役记录。 导入检查：seq顺序的修订，基数优先，`seq <= lastSeq`，生命周期
@@ -185,8 +185,8 @@ app拥有它）。
 
 ### 2.3提交
 
-`commit(writes, adopt, ctx)`阶段一个复合写入并调用存储的提交与'{承认:()=>true,
-采用：（seq）=>采用（seq）}'（在主机的批处理中采用，1.3）。 在步骤中，复合写入做了什么
+`commit(writes, adopt, ctx)`阶段一个复合写入并调用存储的提交与`{ admit: () => true,
+adopt: (seq) => adopt(seq) }`（在主机的批处理中采用，1.3）。 在步骤中，复合写入做了什么
 `SqliteStorage`在它的事务中执行，步骤的读取器是：`checkGlobalIds`（一个已经被
 另一种记录类型，两次写入的对话，条目或文档：Durable的消息），每个文档的操作
 `prepareDocumentActions`/`checkDocumentActions`（每个文档一个内容命令，版本上的增量，一个活的

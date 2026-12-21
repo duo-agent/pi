@@ -26,12 +26,12 @@ host.serve(Notes, factory, { linger: 5 * 60_000 });             // a just-releas
 
 - 每个引用都有`ref.state`，一个`NativeWatchable<RefState>`（进程中：它保存错误;开放点1）:
 
-  ``'ts
-  类型RefState=
-    /{种类："加载"}
-    /{kind:"活"}
-    /{kind:"failed";cause:FailureCause;retryAt:number|undefined}//undefined:broken,no automatic retry
-    /{种类:"释放"};
+  ```ts
+  type RefState =
+    | { kind: "loading" }
+    | { kind: "live" }
+    | { kind: "failed"; cause: FailureCause; retryAt: number | undefined }   // undefined: broken, no automatic retry
+    | { kind: "released" };
   ```
 
   `ref.state.watch(ctx)`提供当前状态，然后每次更改。 在释放状态变为`released`和

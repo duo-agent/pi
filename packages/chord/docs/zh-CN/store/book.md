@@ -615,8 +615,8 @@ self.on(conversation.entries, async ({ value: entries }, ctx) => {
 外面是pi的小变化:
 
 -**pi，一个变化：**`Storage.commit(writes, adopt, context)`与每个存储调用`adopt`（S1），
-  Session对采用后拒绝的处理，缩小的`mintId`注释（S10），'traceIn（选项，fn,
-  上下文）` (context last), Durable's `WatchHandle`/`watchend'移入Chord具有通用结束原因和显式
+  Session对采用后拒绝的处理，缩小的`mintId`注释（S10），`traceIn(options, fn,
+  context)` (context last), Durable's `WatchHandle`/`WatchEnd`移入Chord具有通用结束原因和显式
   退休（W2），以及Durable的状态getters和`replicatedState`家族移除（W14）。
 -**商店**在`packages/chord/src`：提交步骤和发件箱，表和查询语言，SQLite
   后端与文本编码，文档引擎，批量操作和迁移，导出和导入;

@@ -70,8 +70,8 @@ await host.close(ctx);
 - `createHost({ telemetry?, onError? })`：一个没有地址的主机；它只服务于这个切片中的`local`类型。
   `telemetry`是适配器（默认为NOOP）;`onError`接收后台错误（一个抛出的监视侦听器）。
 - `defineFacet<P>(setup)`返回为应用程序的主体类型`P`键入的facet（基本代码绑定一次;没有什么是
-  在运行时检查）。 `setup(host, self)`在`host.load`内部同步运行，只声明：'host。发球(类型,
-  厂）` and facet documents through `self。态(Def)` (C16, owner: built now). `host.在设置之外服务
+  在运行时检查）。 `setup(host, self)`在`host.load`内部同步运行，只声明：`host.serve(Type,
+  factory)` and facet documents through `host.serve` (C16, owner: built now). `self.state(Def)`
   投掷。
 -**Facet文档（设计§9，§16）：**facet是一个具有主机生存期的纯对象;它的文档寿命一样长
   作为主持人。 Facet服务的对象可以读取facet的句柄，并在它们自己的`self.tx`中起草它们
@@ -144,8 +144,8 @@ await host.close(ctx);
 
 ## 5. 交易（§9，R12，R13）
 
-- `self.tx(fn, ctx)`：一个对象的事务一次运行一个（它的行）。 `fn`得到`tx``'等待tx。草稿（处理,
-  钥匙？）` returns the document's draft (Delta's `track`, `beginChange`;同一份文件给出了相同的草案内
+- `self.tx(fn, ctx)`：一个对象的事务一次运行一个（它的行）。 `fn`得到`tx``await tx.draft(handle,
+  key?)` returns the document's draft (Delta's `track`, `beginChange`;同一份文件给出了相同的草案内
   一个事务）;`tx.retire(handle, key?)`删除一个文档（缺席时为无操作）。 `self.tx`返回什么`fn`
   回报。
 -**提交：**当`fn`解析时，如果`ctx`被中止，则事务将被丢弃；否则每个草稿都准备好

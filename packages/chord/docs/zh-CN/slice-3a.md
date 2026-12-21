@@ -94,22 +94,22 @@ if (notes.variant === "reader") console.log(notes.notes.value);   // narrowed by
   链接在切片4中带有IPC）。 标题列出了它的部分：`parts: [{ json, bytes }]`，JSON文本的字节长度和
   跟随它的段的字节长度（`bytes: []`表示状态部分和没有字节的参数）。
 -**种类，**消费者→提供者：`hello`，`hold { hold, type, version, fingerprint, params }`，`release { hold }`,
-  `call { call, hold, method }`（1部分：参数），`cancel { call }`。 提供者→消费者:`hello`,'绑定{
-  保持，变体，失败了？ }` (1 part: the snapshot), `state{holds:[{hold,failed? }]}`(每个列出的持有1部分),
+  `call { call, hold, method }`（1部分：参数），`cancel { call }`。 提供者→消费者:`hello`,`bound {
+  hold, variant, failed? }` (1 part: the snapshot), `state { holds: [{ hold, failed? }] }`(每个列出的持有1部分),
   `failed { hold, cause }`，`result { call }`（1部分），`error { call, error }`，`gone { hold, error }`。
 -**Id**是发送者选择的数字，每个链接和方向都是唯一的，在使用时从不重复使用（计数器）。
   接收器不知道的id被忽略（Q1：`result`跨越`cancel`，`state`部分跨越`release`）。
   `hold`或`call`重用live id是协议错误。
--**每个成员国一个Delta编码器**（所有者，2026-10-22，代码审查后）：快照部分为'{[成员]:
-  value}` (each member's encoder restarted); a `state` part is `{[member]:WireOp[]}'只包含
+-**每个成员国一个Delta编码器**（所有者，2026-10-22，代码审查后）：快照部分为`{ [member]:
+  value }` (each member's encoder restarted); a `state` part is `{ [member]: WireOp[] }`只包含
   改变了（一个派生的改变是它的`diffRevisions` ops;一个退休的单例是`[["r", initial]]`）。
 -**一个失败的成员**列在携带`bound`或`state`的标头(`failed: [{ member, error }]`)中。
   失败，永远不会在部分中;消费者对该成员的副本然后失败（读取抛出错误，watch结束
   `failed`），其他人不断更新（W1）。
 -**参数和结果部分**是JSON文本，后跟原始字节段：`Uint8Array`叶写成
   `{"$bytes": i}`，分段`i`在部件的头条目中的长度。 解码用`subarray`替换每个参考
-  接收缓冲区的视图（没有副本）。 示例：'upload({name:"chart.png",data:<1 MiB>,thumbs:[<2 KiB>,<512 B>]
-  })` travels as header `..."parts":[{"json":74,"bytes":[1048576,2048,512]}`',然后将JSON
+  接收缓冲区的视图（没有副本）。 示例：`upload({ name: "chart.png", data: <1 MiB>, thumbs: [<2 KiB>, <512 B>]
+  })` travels as header `…"parts":[{"json":74,"bytes":[1048576,2048,512]}]`',然后将JSON
   `{"name":"chart.png","data":{"$bytes":0},"thumbs":[{"$bytes":1},{"$bytes":2}]}`，则三生段。 编码使用
   仅用于模式包含`bytes()`叶的方法的`JSON.stringify`替换器（每个方法决定一次）;其他
   是普通的`JSON.stringify`。 密钥`$bytes`仅在这些方法中保留（见下文）。 状态部分是纯JSON（状态是JSON
@@ -117,19 +117,19 @@ if (notes.variant === "reader") console.log(notes.notes.value);   // narrowed by
 -**协议错误关闭链接：**一个失败模式的标头，一个无效JSON或其线操作失败的部分
   德尔塔的检查，一个在现场重复使用的id，流量之前或第二个`hello`。 这些是电线的结构检查,
   从不检查应用程序状态（状态从不验证）。
--**电线上的错误**是一个标记的联合：`{ kind: "chord", error }`（一个`ChordError`的JSON，L1）或'{kind:
-  "插件"，代码，消息，详细信息？ }'（开放点3）。 永远不要一个堆栈或一个原因。
+-**电线上的错误**是一个标记的联合：`{ kind: "chord", error }`（一个`ChordError`的JSON，L1）或`{ kind:
+  "plugin", code, message, details? }`（开放点3）。 永远不要一个堆栈或一个原因。
 
 ## 2b.编解码器，`Message`类型和检查（所有者，2026-10-22，代码审查后）
 
 替换第2节（`| u32 header length | header JSON | parts |`）的JSON头帧；消息类型，id,
 比赛和第2节的规则留.
 
--**`Message`**是一个被标记的联合，定义为模式（然后是TypeBox，从模式切换开始pi-schema）（`MESSAGE`;'Type Message=Static<typeof
-  消息>`): `hello{协议，化身}`, `hold{保持，类型，版本，指纹，params}`, `release{保持
-  }`, `call{call,hold,method,args? {}`, `cancel{call}`, `bound{hold,variant,members:[{member,value}],
-  failed:[{member,error}]}`, `state{holds:[{hold,members:[{member,ops}],failed:[...]}]}`, `failed{
-  hold,cause}`, `result{call,value? }`, `error{call,error}`, `gone{hold,error}`. Values (`params`, `value`,
+-**`Message`**是一个被标记的联合，定义为模式（然后是TypeBox，从模式切换开始pi-schema）（`MESSAGE`;`type Message = Static<typeof
+  MESSAGE>`): `hello { protocol, incarnation }`, `hold { hold, type, version, fingerprint, params }`, `release { hold
+  }`, `call { call, hold, method, args? }`, `cancel { call }`, `bound { hold, variant, members: [{ member, value }],
+  failed: [{ member, error }] }`, `state { holds: [{ hold, members: [{ member, ops }], failed: [...] }] }`, `failed {
+  hold, cause }`, `result { call, value? }`, `error { call, error }`, `["b", hold, variant, [[member, value]…], [[member, error]…]?]`. Values (`params`, `value`,
   `ops`,arguments)是schema中的`unknown()`。 `args` absent:没有参数的方法;`value` absent:`null`.
   可能携带字节的有效载荷由协议层标记（从其模式中每个方法决定一次）。
 -**名称是索引：**`member`、`method`和`variant`是索引到**持有绑定版本的**名称,
@@ -144,10 +144,10 @@ if (notes.variant === "reader") console.log(notes.notes.value);   // narrowed by
     长度加上JSON文本；字节段（有效负载标记为携带字节）作为计数，长度，原始字节，引用
     来自`{"$bytes": i}`的JSON。 没有外部长度（链接传递整个消息）。
   -**`textCodec`：**每条消息一个JSON元组，增量样式（短类型标签，位置字段，没有字段名称）:
-    `["h", protocol, incarnation]`,`["H", hold, type, version, fingerprint, params]`,`["R", hold]``'["c",呼叫,保持,
-    方法，args？]`, `["x",call]`, `["b",hold,variant,[[member,value]...],[[member,error]...]?]`, `["s",[[保持,
-    [[member,ops]...],[[member,error]...]?]...]]`, `["f"，保持，"t"|"b"，错误]`, `["r"，调用，值？]`, `["e"，调用,
-    error]`, `["g",hold,error]';字节段跟随元组（它们在其中的长度）。
+    `["h", protocol, incarnation]`,`["H", hold, type, version, fingerprint, params]`,`["R", hold]``["c", call, hold,
+    method, args?]`, `["x", call]`, `["f", hold, "t"|"b", error]`, `["s", [[hold,
+    [[member, ops]…], [[member, error]…]?]…]]`, `["r", call, value?]`, `["g", hold, error]`, `["e", call,
+    error]`, `gone { hold, error }`;字节段跟随元组（它们在其中的长度）。
   - `describeMessage(message)`打印任何消息可读（文本元组形式）的日志和测试。
 -**谁检查什么**（第1-3层失败是关闭链接的协议错误）:
 
@@ -171,7 +171,7 @@ if (notes.variant === "reader") console.log(notes.notes.value);   // narrowed by
 -**根据绑定的变体检查调用：**方法不在该变体中的调用失败
   `invalid/member`在其他任何事情之前（读者不能通过伪造消息来调用`add`）;然后L1的`checkArgs`检查
   与当前版本的参数。
--**合约匹配（R6）：**只有当`hold`的版本和指纹等于提供者的当前版本和指纹时，`hold`才会绑定
+-**合约匹配（R6）：**只有当`hold`的版本和指纹等于提供者的当前版本和指纹时，hold 才会绑定
   (`accepts`为切片7);否则`failed { hold, cause: broken contract_mismatch }`。
 -**保持的激活**遵循提供程序上的切片2：一个损坏的故障被发送为`failed { hold, cause }`，并且是
   final（提供程序释放保持）；一个瞬态的保持作为`failed { hold, cause }`发送

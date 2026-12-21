@@ -214,7 +214,7 @@ key = joinKey([
   每读一次；一个连接到一个活的，只有失败的或丢失的；一个绑定的源在连接之前（一个绑定）
   跟随另一个对象）保留它们持有值的成员。
 -**呼叫所有者**（`host/reference.ts` `Binding.#send`，`Target.call`，`remote/remote-object.ts` `call`,
-  `remote/consumer.ts` `call`和`OutgoingCall`，`remote/calls.ts` `CallWindow`）：内部所有者令牌（绑定）
+  `remote/consumer.ts` `call`和`OutgoingCall`，`remote/calls.ts` `CallWindow`）：内部所有者 token（绑定）
   从`Binding.#send`移动到消费者的通话记录;永远不会在电线上。 `CallWindow`获得所有者范围的移除
   排队的呼叫(保持范围内的删除停留加载,失败和释放;中继窗口不变).
   `ConsumerSide.cancelCalls(hold, owner, label)`首先删除并拒绝所有者的每个排队呼叫，然后发送
@@ -238,7 +238,7 @@ key = joinKey([
 - 单独持有不同的主体（也相等的密钥，不同的数据），化身，版本，指纹,
   params、地址或路径；键冲突（params与分隔符、反斜杠、NUL；一个不存在的主体与一个
   其规范形式为空-样）：分离。
-- 两个具有一个名称、版本和指纹的合约令牌，在
+- 两个具有一个名称、版本和指纹的合约 token，在
   父路径：两个持有。
 - `self.get`在激活，之后和重新保持时：从不共享。 两个下游通过继电器保持：两个
   上游持有。

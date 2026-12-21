@@ -42,8 +42,8 @@ plugins/acme-suite/           several plugins, one package.json
   一个scope文件夹下的`@acme/polls`。 字母，数字，`.`，`_`和`-`的段;其他任何内容都报告
   （"重命名文件夹"）。 重新加载，标记和错误将其命名为。 一个`package.json`的`name`起不到任何作用;你的插件是什么
   它被命名为应用程序的方式（它的文档说如何）。
--**`chord.plugins`**列出存储库的插件文件夹`'"Chord"：{"插件"：["。/notes","插件/*",
-  "!plugins/draft"]}` (paths, globs and `！` exclusions; `。'是存储库本身;另一个里面列出的文件夹
+-**`chord.plugins`**列出存储库的插件文件夹`"chord": { "plugins": ["./notes", "plugins/*",
+  "!plugins/draft"] }` (paths, globs and `!` exclusions; `.`是存储库本身;另一个里面列出的文件夹
   列出一个或一个没有facet文件的报告;glob遵循存储库内的链接）。 没有它
   repository是一个插件：它的facet文件在其顶部，其他在`src/`中;两者都没有报告（"没有找到插件：列表
   你的Chord插件。插件"）。 一个自己的`package.json`有`chord.plugins`的根本身就是一个存储库（
@@ -51,8 +51,8 @@ plugins/acme-suite/           several plugins, one package.json
 -**依赖关系：**插件是在其平面文件或其上方最近的`package.json`的插件。
   repository：npm workspaces中的存储库或其自己的文件夹（工作区顶部在`workspaces`中列出它）。 他们
   每个`package.json`安装一次（在工作区的工作区顶部，`workspaces`与npm匹配）,
-  因此，共享一个插件共享一个安装;它的编辑（或工作区顶部）要求安装。 "Chord"：{
-  "external":["better-sqlite3"]}`在节点平面（本机插件）中保持命名包的外部。 没有一个插件
+  因此，共享一个插件共享一个安装;它的编辑（或工作区顶部）要求安装。 `"chord": {
+  "external": ["better-sqlite3"] }`在节点平面（本机插件）中保持命名包的外部。 没有一个插件
   它上面的`package.json`没有依赖关系。
 -**任何插件之外的根文件**（存储库的`shared/`）都是普通文件：导入一个插件的插件得到一个
   复制，当它改变时重建。 从其他地方链接到根的存储库算作根的存储库。
@@ -200,8 +200,8 @@ await store.sessions.visible.page(args, 100, ctx, { after })    // not live: for
   每个屏幕的远程对象，在其参数中有屏幕自己的id（一个新的id是一个新的列表）。 永远不要锁链
   `liveQuery`调用或页面方法来构建一个列表，并且永远不会读取"第一个n"与一个不断增长的n：移动的行
   会留下一个缺口。 `moreAfter`在删除后可能会过时：没有加载任何内容的`more`会将其变为false。
--**一个列表屏幕显示整个是`self.list`没有选项。**'自我。列表（"笔记"，[[商店。笔记。的，{笔记本
-  }]])` returns `{值}`: every row from the first value, `moreAfter` always false, no `more`。 它是一个列表
+-**一个列表屏幕显示整个是`self.list`没有选项。**`self.list("notes", [[store.notes.of, { notebook
+  }]])` returns `{ value }`: every row from the first value, `moreAfter` always false, no `more`。 它是一个列表
   其他所有内容（仅在观看时跟随，每个更改为行差异）。 每个打开的一个保存它显示的每一行（a
   SQL列表存储，键和解码每一个），所以阅读整个屏幕显示的整体（树的级别，笔记本的
   笔记），并页什么可以不受限制地增长。 永远不要把"整体"写成一个巨大的`first`。
@@ -251,9 +251,9 @@ observer.advance({ kind: "value", value: view.records, ops: [["p", [], at, 1, []
   `onError`一个微任务，一旦应用了失败的调用：一个处理程序，在那里纠正你的运行时（删除
   记录它无法读取，提供回退）进行普通调用，每个调用都应用于自己的权利。
 -**输入内容的行：输入。**搜索（选择器，"链接事物"）是每个打开屏幕的一个列表对象，其
-  行取决于查询。 使查询成为源的可写，并为其附加：'self。有序（类型化，（查询,
-  observer,ctx)=>attach(query,observer,ctx))`, with a method that sets it (`search:async(q)=>{typed.套装(q);
-  返回null;}`）。 每个新值都放开附件，成员上的每个列表都从第一页开始
+  行取决于查询。 使查询成为源的可写，并为其附加：`self.ordered(typed, (query,
+  observer, ctx) => attach(query, observer, ctx))`, with a method that sets it (`search: async (q) => { typed.set(q);
+  return null; }`）。 每个新值都放开附件，成员上的每个列表都从第一页开始
   在新行中（同时问`more`，也在同一轮搜索之后，是其中的一页），以及
   持有者看到一个替换，一旦新的行来了；一个输入超过，而它连接永远不会显示。 不要
   手动切换附件，并且不要在每次击键时创建列表对象。 输入是源的尝试：其
@@ -284,16 +284,16 @@ host.serve(Store, (_params, self) => {
   共享索引条目，每行条目77B）。
   内容（文本，JSON）保留在磁盘上：`json(...)`列仅在列出时缓存，`host(...)`列从不缓存。
 -**只保留你阅读的内容：`map`。**缓存可以保存您自己的每行紧凑记录，而不是该行:
-  ``'ts
-  const会话=self。缓存(t.会话,{
-  	columns:["id","parent","pathText","kind","attention","touchedAt","summary"],//获取什么地图，键入
-  	地图:(行)=>({
-  		身份证:row.id，家长：行。父，pathText：行。pathText，种类：行。种,注意:行.注意事项,
-  		感动：数学。地板（行。touchedAt/1000），//秒：一个小整数
-  		转弯：行。摘要。turns,//您显示的摘要的一个字段
+  ```ts
+  const sessions = self.cache(t.sessions, {
+  	columns: ["id", "parent", "pathText", "kind", "attention", "touchedAt", "summary"], // what map gets, typed
+  	map: (row) => ({
+  		id: row.id, parent: row.parent, pathText: row.pathText, kind: row.kind, attention: row.attention,
+  		touched: Math.floor(row.touchedAt / 1000), // seconds: a small integer
+  		turns: row.summary.turns, // the one field of the summary you show
   	}),
-  	intern:["kind","attention"],//每个值一个共享字符串，但是很多行重复它
-  	索引：{children：byEq（"parent"），underOf：byPrefix（"pathText"，{eq：["kind"]}）},
+  	intern: ["kind", "attention"], // one shared string per value, however many rows repeat it
+  	indexes: { children: byEq("parent"), underOf: byPrefix("pathText", { eq: ["kind"] }) },
   });
   ```
   读取，索引条目和更改提要给出您的记录，由`map`键入。 保持键，每列一个索引
@@ -305,17 +305,17 @@ host.serve(Store, (_params, self) => {
   个联合体的成员，嵌套对象，数组元素）。 对于`str()`列，`intern`也可以在没有`map`的情况下工作。
 -**只保留活动行：`where`。**标记行的表（存档，实时为0）不需要保留标记的行
   在记忆中。 声明加载读取的表索引，`where`的列（键在每个索引后面）:
-  ``'ts
-  const链接=可定义("链接",{
-  	版本:1,
-  	列：{工作区：str（），事物：str（），路径：str（），archivedAt：int（）},
-  	key:["工作空间","事物"],
-  	indexes:{live:["archivedAt"]},//负载的索引：没有它，缓存被拒绝
+  ```ts
+  const Links = defineTable("links", {
+  	version: 1,
+  	columns: { workspace: str(), thing: str(), path: str(), archivedAt: int() },
+  	key: ["workspace", "thing"],
+  	indexes: { live: ["archivedAt"] }, // the load's index: without it the cache is refused
   });
-  const链接=自我。缓存（self.表（链接），{
-  	where:{archivedAt:0},//只有活动行
-  	columns:["workspace","thing","path"],//标志不需要缓存
-  	索引：{这里：byEq（"工作区"）},
+  const links = self.cache(self.table(Links), {
+  	where: { archivedAt: 0 }, // only live rows
+  	columns: ["workspace", "thing", "path"], // the flag need not be cached
+  	indexes: { here: byEq("workspace") },
   });
   ```
   设置标志的写入（整个项目的一个批量`updateWhere`）将其行取出：提要将每个行视为
@@ -325,8 +325,8 @@ host.serve(Store, (_params, self) => {
 -**没有报告。**一如既往地写入;提交步骤将每个更改的行读回，缓存在之后采用它
   `COMMIT`，散装`updateWhere`或`deleteWhere`包括。 一个`update`的列缓存既不缓存也不命名
   在它的`where`成本它没有。
--**索引是在行自己缓存的列上的声明**：`byEq(...columns, { where? })`，'byPrefix（列，{
-  情商？，在哪里？ })` (paths: a row under every `/`-ending prefix, its own included; with `eq`，在等于
+-**索引是在行自己缓存的列上的声明**：`byEq(...columns, { where? })`，`byPrefix(column, {
+  eq?, where? })` (paths: a row under every `/`-ending prefix, its own included; with `eq`，在等于
   那些列，读取`get(prefix, ...values)`），排序`{ by: byEq(...), order }`。 没有函数，没有其他表
   列。 每个都需要一个它镜像的表索引（Chord拒绝一个没有;`eq`内的前缀：`eq`列，然后
   前缀列;有序：`by`列，然后是顺序）。
@@ -350,17 +350,17 @@ host.serve(Store, (_params, self) => {
   运行，每个缓存都有`commit.changes(cache)`（当提交保持不变时为空）。 更新备忘录
   在那里，不是在每个表侦听器中，该侦听器运行，而同一个提交的后续表仍然被告知。 声明它
   缓存之前或之后。 同样的规则也是如此：读，不写;抛出删除它;它以尝试结束。
-  ``'ts
-  const成员=自我。缓存(t.成员,{});
-  consttick=自我。cache(t.ticks,{indexes:{of:byEq("workspace","person")}});
-  自我。subscribeCommit((commit)=>world。应用(commit.更改（成员），提交。变化（tick）））;
+  ```ts
+  const members = self.cache(t.members, {});
+  const ticks = self.cache(t.ticks, { indexes: { of: byEq("workspace", "person") } });
+  self.subscribeCommit((commit) => world.apply(commit.changes(members), commit.changes(ticks)));
   ```
 -**权限及其写入作为一个决定：**`tx.check((read) => …)`在写入之前在提交步骤中运行,
   在提交找到缓存时，抛出拒绝（对象保持活动状态）。 检查是同步的：它可能
   不回承诺。 里面一个check通过`read`(`read(cache)`,`read(ref.facts)`)读取;一个cache直接读取
   只显示所采用的内容。
--**其他插件通过一个`cached(...)`成员读取你的缓存**，该成员声明他们可能读取的内容：'cachedFacts({
-  链接:{row:LinkRow,key:["工作区","事物"],索引:{这里:byEq("工作区")}})`. 您的缓存必须具有
+-**其他插件通过一个`cached(...)`成员读取你的缓存**，该成员声明他们可能读取的内容：`cachedFacts({
+  links: { row: LinkRow, key: ["workspace", "thing"], indexes: { here: byEq("workspace") } } })`. 您的缓存必须具有
   该键和那些索引的形式相同（它可能有更多自己的）;重命名一个是一个新的合同。 持有者
   获取一个没有自己读取的读句柄，由声明键入：只有一个步骤检查的`read`读取它（`get`，
   声明的索引，`rows()`）。
@@ -449,7 +449,7 @@ worker（每个的最后一个报告），用它存储`ctx.incarnation`并与wor
 
 **插件导入的所有内容都是它自己的副本，但主机包**（应用程序的API和应用程序的包
 provides，如React）：一个合约文件复制到两个plugin中是两个module实例，所以plugins共享identity
-仅通过应用程序的API提供的内容（其组件令牌和注册表），Chord按名称绑定合同,
+仅通过应用程序的API提供的内容（其组件 token 和注册表），Chord按名称绑定合同,
 版本和指纹，从不按对象。
 
 在构建时被拒绝，每个都有文件，行和规则:
@@ -459,8 +459,8 @@ provides，如React）：一个合约文件复制到两个plugin中是两个modu
 - Chord本身（`@earendil-works/chord`）：应用程序的API重新导出可能使用的插件。
 - 离开插件根目录的相对路径（基本代码通过应用程序的API，其他存储库的插件到达
   通过依赖关系）。
-- 不在导入文件最近的`package.json`的`dependencies`中的包，或者其文件位于其真实的`package.json`中
-  路径，在`node_modules`或`package.json`以上的`node_modules`之外（直到其安装顶部）：一个`file:`依赖项链接
+- 不在导入文件最近的`package.json`的`dependencies`中的包，或者其文件位于其真实的 package.json 中
+  路径，在`node_modules`或`package.json`以上的 node_modules 之外（直到其安装顶部）：一个`file:`依赖项链接
   在其他地方，导入`../src`的包。
 - 在浏览器构建中构建的节点;`import.meta`，`__dirname`，`__filename`，字面值`import("x")`，顶级
   `await`（通过`pluginFile`读取文件）。
@@ -570,16 +570,16 @@ export const messages = defineMessages("bob.stats", {
 - 命名空间是插件的名称；键是名称（`title`），而不是英文文本；英文目录是第一位的，
   注释其函数的参数，其他人从中获取它们。 缺少密钥、未知密钥或错误的参数
   是类型错误。 复数和词序是函数;日期，时间和数字通过`formatTime`和
-  其中的`formatNumber`（它们遵循呈现的语言）；选项是一个声明一次的常量（"const"）
-  WRITTEN={dateStyle:"medium"}`)，每个变量有一个常数，它们随参数（一种货币）而变化，因此
+  其中的`formatNumber`（它们遵循呈现的语言）；选项是一个声明一次的常量（`const
+  WRITTEN = { dateStyle: "medium" }`)，每个变量有一个常数，它们随参数（一种货币）而变化，因此
   语言为每个保留一个格式化程序。
 - 呈现的每个方面都贡献了插件自己的目录：`self.contribute(Translations, messages.translations)`
   （注册表是每个主机；主机学习它们提供的语言）。 其他人显示消息的插件（a
   拒绝，蜱的标签，状态中的消息）从每个显示它们的客户端类型的一个方面贡献它们（
   页面，终端），甚至是一个没有其他东西的插件：其他插件用`renderMessage`渲染它们，
   显示主机没有目录的命名空间的键。
-- 在主机的语言渲染：`const { t } = useMessages(messages)`在一个组件，'const t=
-  范围。消息(messages)` in a terminal facet. The plain `messages(key,...)'没有自己的语言(在
+- 在主机的语言渲染：`const { t } = useMessages(messages)`在一个组件，`const t =
+  scope.messages(messages)` in a terminal facet. The plain `messages(key, ...)`没有自己的语言(在
   render：第一个目录）;永远不要在UI代码中使用它。
 - 对象从不存储句子：一个成员类型的`union([MessageSchema, nul()])`持有`messages.message("done", by)`
   （参数为字符串，数字，布尔值或`null`的键;日期作为ISO字符串），每个客户端呈现它
@@ -596,8 +596,8 @@ export const messages = defineMessages("bob.stats", {
 - `plugins.installPlugin({ kind: "git", git: "https://github.com/bob/stats.git", ref: "v1.2.0" }, root, ctx)`：a
   分支，标记或提交到`<root>/stats`的浅克隆;它的插件是其`chord.plugins`的文件夹
   列表，否则存储库本身。 `{ kind: "npm", npm: "@bob/stats", version: "1.2.0" }`：解压出来的包
-  成`<root>/@bob/stats`。 然后安装它们的依赖项，每个安装顶部一次（'npm install--omit=dev
-  --ignore-scripts';没有生命周期脚本运行）。 应用程序的组件传递它的方面类型；独立的
+  成`<root>/@bob/stats`。 然后安装它们的依赖项，每个安装顶部一次（`npm install --omit=dev
+  --ignore-scripts`;没有生命周期脚本运行）。 应用程序的组件传递它的方面类型；独立的
   `installPlugin(source, root, kinds, ctx, options)`把他们。 拒绝：一个根是一个存储库（其
   `package.json`列出了它的插件），一个存储库发现报告了一个问题（插件通过链接重叠
   包含），应用程序已有的插件路径，现有目录，以`-`开头的ref或名称。

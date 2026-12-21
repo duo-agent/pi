@@ -57,8 +57,8 @@ await startWorker<P>({ api, kinds, onError });   // reads the start message, ope
 - 应用程序的主要类型`P`;该套件只需要`principal.server`和`principal.worker(address)`。 该套件添加
   它的所有者的一个变体：`{ kind: "owner" }`必须可以分配给`P`（类型检查）。 （取代：决定"
   kit的所有者是应用程序选择的主体"。)
--**Sign-ins**（`SignIns`，`app/sign-ins.ts`;命名为`Sessions`直到2026-11-13，决定"Sign-ins，not sessions";服务器上的kit对象，在服务器存储中保持）`'issue（principal,
-  {label,kind:"浏览器|/"设备"},ctx)` returns a token; tokens stored hashed; `revoke(id)`; `list`(可观看:
+-**Sign-ins**（`SignIns`，`app/sign-ins.ts`;命名为`Sessions`直到2026-11-13，决定"Sign-ins，not sessions";服务器上的kit对象，在服务器存储中保持）`issue(principal,
+  { label, kind: "browser" | "device" }, ctx)` returns a token; tokens stored hashed; `revoke(id)`; `list`(可观看:
   标签，种类，创建，最后使用）。 该套件的身份验证器（贡献给`Authenticators`）读取登录cookie
   (signed,`HttpOnly`,`SameSite=Strict`)或`Authorization: Bearer`标头，并给出其主体。
 -**所有者链接：**在开始时，套件发出一次性令牌（随机，一次性使用，有效10分钟，每次更换
@@ -99,8 +99,8 @@ app的`P`必须允许）。 每个都有助于`Authenticators`或通过§2发出
 
 ## 5. 插件
 
-- 根：应用程序的`plugins/`（需要，切片12）和`<dataDir>/plugins/`。 安装('app.插件。安装（源,
-  ctx）`, slice 12's `installPlugin`）转到用户的根。
+- 根：应用程序的`plugins/`（需要，切片12）和`<dataDir>/plugins/`。 安装(`app.plugins.install(source,
+  ctx)`, slice 12's `installPlugin`）转到用户的根。
 - `app.applyChanges(ctx)`：构建脏插件并推出（服务器步骤，然后是工人步骤）；返回
   推出结果;`app.plugins.state`为应用程序的按钮。 从来没有应用本身。
 

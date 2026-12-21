@@ -70,8 +70,8 @@
 
 - 行"工厂"：`remote`变为"`(params, principal, self)`，或`(params, principal, admitted, self)`的类型
   与入场"。
-- 在"Keyed state members"之后："**命名查询**（仅限slice14;`local`合同）`'members：{sessions:
-  queries(SessionRow,{visible:argsSchema,one:argsSchema})}',参数架构指纹的一部分;
+- 在"Keyed state members"之后："**命名查询**（仅限slice14;`local`合同）`members: { sessions:
+  queries(SessionRow, { visible: argsSchema, one: argsSchema }) }`,参数架构指纹的一部分;
   provider返回`self.queries(table, { map, reads }, { name: builder })`的句柄。 消费者在
   同一主机在声明`self.liveQuery(ref.sessions.one, args, { first })`，`self.count(…)`或`self.list(…)`
   其工厂，或在任何地方调用`ref.sessions.visible.page(args, n, ctx, { after })`。 句柄具有的查询和
@@ -89,8 +89,8 @@
 - "停放在其依赖项上"，表：添加"一个被拒绝/`denied`与该错误：它保持停放并继续
   当依赖项被承认时";在`forbidden`行之前检查拒绝。 添加"实时查询的第一次运行
   失败/`failed { waiting }`，被下一次良好运行唤醒"。
-- 失败导致union gain'/{kind:"denied";error:ChordError}//其承认，依赖项或a
-  route's拒绝了呼叫者：没有退避，被决定唤醒`。
+- 失败导致union gain`| { kind: "denied"; error: ChordError }   // its admission, a dependency's or a
+  route's refused the caller: no backoff, woken by the decision`。
 - 在`slice-14.md`§2.1、§2.2和§2.5中添加"**入学**"小节，包括"已有数据"
   交付给应用程序代码不收回"和两个接受的限制2.2。
 - "工厂原则"："......在调用者运行之前必须阅读的是调用者的";"`self.job`是
@@ -122,8 +122,8 @@
   尚未准备好（尚未创建或迁移），其他所有者对其的读取不会运行并保留其行;当它准备就绪时，它们会重新验证,
   重新编译并运行一次。"
 - "**`exists`和`join`**（切片14）：一行`exists(Set, { setColumn: column, … }, (t) => condition)`为真
-  当集合的表在满足条件的匹配列中有一行相等时`'existsNode(Set,match,
-  节点）匹配列中的` takes the condition as data. A `NULL'不匹配任何内容。
+  当集合的表在满足条件的匹配列中有一行相等时`existsNode(Set, match,
+  node)` 将条件作为数据；匹配列中的 `NULL` 不匹配任何内容。
   `query(Table).join(Set, (row) => ({ keyColumn: row.column, … }))`将每行与该键的一行配对，如
   从查询自己的表驱动的内部连接；伙伴的列可以进行比较、排序并交给
   的映射。 **两个表仅通过与集合的键或其声明的索引之一相等来匹配**（a

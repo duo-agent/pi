@@ -129,8 +129,8 @@ await rollout([serverStep, ...workerSteps, ...clientSteps], next, ctx);   // the
   在下一次构建时）;`base`下的文件设置`base`（应用程序重新启动其主机;Chord什么都不重新启动）。 一个变化
   在构建期间保持其标记。 如果观察者无法观看（系统的限制），它会报告一次，然后应用程序构建
   随叫随到。 它标志着，永远不适用。
--**`installDependencies(plugin, ctx)`**:`npm install--omit=dev--legacy-peer-deps--ignore-scripts--no-audit
-  --没有-fund` in the plugin's real directory, the command overridable (decision 3); it clears `install`。
+-**`installDependencies(plugin, ctx)`**:`npm install --omit=dev --legacy-peer-deps --ignore-scripts --no-audit
+  --no-fund` in the plugin's real directory, the command overridable (decision 3); it clears `install`。
 -**`rollout(steps, built, ctx)`**：每一步都是`{ name, kinds, reload(built, ctx) }`，返回主机的报告;
   步骤按顺序运行；步骤的`reload`评估其主机运行的类型的方面（过程中的步骤通过
   组件的每主机状态§4；远程状态slice10/11获取构建的数据）。 它停在一个拒绝的步骤

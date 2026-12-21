@@ -79,8 +79,8 @@ export const MatchStore = local("game.match-store", {
   只有（没有`bytes()`）。
 - 指纹的正常形式列出了自己类型的事件成员；没有事件的合同保留其
   指纹。
--**历史编辑：**`addEvent(variant, member, schema)`，`removeEvent(variant, member)`，'事件（变体，成员,
-  schema)'(一个改变的schema);没有variant参数的本地编辑器。 编辑历史记录获取事件端
+-**历史编辑：**`addEvent(variant, member, schema)`，`removeEvent(variant, member)`，`event(variant, member,
+  schema)`(一个改变的schema);没有variant参数的本地编辑器。 编辑历史记录获取事件端
   （`history.ts` `Change`），所以`checkAccepts`要求编辑映射，就像今天一样（无操作编辑需要一个标识
   映射）。
 -**`accepts`：**一个部分`events`，由变体然后是远程合同的成员，扁平的本地合同:
@@ -360,8 +360,8 @@ carry-over)，以及`contracts/`、`host/`、`remote/`、`link/`、`react/`、`t
 `apps/p2/plugins/views`，记录在`apps/p2/docs/rooms.md`:
 
 -**合同。**`ViewRoom`演变到版本2（`evolve`，接受版本1：不可变旧套件的框架）
-  工作，没有事件）;其`peer`变体获得'事件：{stream：obj（{from：str（），key：opt（str（）），data:
-  str（）}）}` and a method `emit（{messages：[{key？,数据}]})` behind the writer gate. `RoomStore`(本地,同
+  工作，没有事件）;其`peer`变体获得`events: { stream: obj({ from: str(), key: opt(str()), data:
+  str() }) }` and a method `emit({ messages: [{ key?, data }] })` behind the writer gate. `RoomStore`(本地,同
   插件）获得`stream: event(...)`和`emit`，每个消息调用`stream.emit({ from: peer, key, data })`在
   秩序。 活动不需要房间号码,也不需要日记,确认,修剪,基础,水印或内存预算.
   只读对等方接收事件。
@@ -387,7 +387,7 @@ carry-over)，以及`contracts/`、`host/`、`remote/`、`link/`、`react/`、`t
 -**时钟。**`room.now()`每10秒重新采样一次（最近采样的最短往返获胜，用
   `performance.now()`);`room.rtt()`暴露。
 -**安静的重新连接。**呼叫拒绝，因为帧自己的链接在重新连接期间关闭（包括滞后驱逐）
-  没有记录;拒绝的令牌，关闭的开放和撤销的授予仍然是。
+  没有记录;拒绝的 token，关闭的开放和撤销的授予仍然是。
 -**Docs和`help`：**运动事件，加入者需要的键控消息，`send`（日志室）命令
   同行必须得到。
 -**测试：**旧套件兼容性；发射和侦听器，在重新连接后重新连接；只读对等体接收，不能

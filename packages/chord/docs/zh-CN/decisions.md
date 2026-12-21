@@ -63,8 +63,8 @@
 
 ## 主机和放置
 
--**放置是对象的类型输入的函数**，而不是数据命名输入字段（'hostFamily（前缀）,
-  键）'在输入中查找了一个键（无类型）。 函数是类型检查和可组合的。 调用者运行它并
+-**放置是对象的类型输入的函数**，而不是数据命名输入字段（`hostFamily(prefix,
+  key)`在输入中查找了一个键（无类型）。 函数是类型检查和可组合的。 调用者运行它并
   发送结果；提供程序也运行它并拒绝不是它自己的对象。 安置则不再
   合同指纹的一部分;一个改变的规则表面为拒绝。
 -**化身由Chord**（uuidv7，从pi-ai复制到Chord的代码：没有依赖性），从未通过
@@ -102,8 +102,8 @@
 -**`overlap`对于例程（#8）：**没有`overlap: "latest"`选项;处理程序与当前值本身进行比较。
 -**Async activation guard(#3):**none;authority checks live in the per-principal view's methods(and in
   个主机启动前的`route.authorize`)。
--**`close` with a reason(#7):**`self.open(open, (value, reason) => …)` with'reason:{kind:"reload"}/{kind:
-  "stop"}/{kind:"end"}'，由Chord决定（它的插件在重新加载集中，对象是本机的/主机是
+-**`close` with a reason(#7):**`self.open(open, (value, reason) => …)` with`reason: { kind: "reload" } | { kind:
+  "stop" } | { kind: "end" }`，由Chord决定（它的插件在重新加载集中，对象是本机的/主机是
   关闭/最后一个引用结束或其类型被删除）。 业主决定如何处理它。 Chord中止
   只有对象自己的调用和作业;在使用本机的其他地方工作（例如Durable工具使用代码执行
   模式沙箱）是所有者的排水或结束在`close`（"旧代码保持运行"也适用于本地人）。
@@ -229,8 +229,8 @@
   `traceIn(context, options, fn)`（子span，`fn`获取派生上下文）。 `value()`和钥匙留下，永远，没有
   弃用。 Durable通过它已经通过的`Context`到处获取遥测;principal和其他应用程序
   值远离Durable的上下文（Durable工作在调度程序的上下文中运行，在没有调用者的情况下恢复;
-  原点作为数据）。 在Chord v2中，`Ctx`扩展了`Context`：`ctx.telemetry`是当前跨度`'ctx。trace（名称,
-  attributes,fn`` gives `fn` a child `ctx` (principal and `get'keep)，所以里面的调用都是正确的parented。
+  原点作为数据）。 在Chord v2中，`Ctx`扩展了`Context`：`ctx.telemetry`是当前跨度`ctx.trace(name,
+  attributes, fn)` 给 `fn` 一个子 `ctx`（保留 principal 和 `get`），所以里面的调用都正确设置了父级。
 -**每个主机一个适配器：**（**部分取代**适配器是一个`TelemetryContext`与只读`metrics`/`propagation`成员，仅由主机持有（"遥测类型和审查清理"））`createHost({ telemetry })`，适配器实现`TelemetryContext`和可选
   `TelemetryPropagation`和`TelemetryMetrics`（不分裂）。 默认NOOP。
 -**pi-遥测添加**（pi第一）：`TelemetryCarrier = Record<string, string>`（不透明，W3C兼容）;
@@ -293,7 +293,7 @@
   提交span链接到正在运行的运行的载体. 在没有提交状态的情况下关闭或取消的阶段结束
   `aborted`。 提交跨度仅在公共提交路径上;内部招生在另一个提交显示为事件.
   ToolTask在自己的span上设置`tool.name`/`tool.call_id`。 写入提交是调用者的孩子;只有输入
-  提交开始跟踪。 投票计数令牌和成本只为最终结果. 提高进口预算（pi-ai模型）
+  提交开始跟踪。 投票计数词元和成本只为最终结果. 提高进口预算（pi-ai模型）
   18，Durable根71)。
 -**遥测中的错误（所有者，2026-10-18）：**失败的跨度携带具有固定类别名称的`status: "error"`和
   错误消息截断为500个字符（模型请求为`provider_error`，错误阶段为`task_faulted`）。
@@ -302,8 +302,8 @@
   span)加上一个`pi.durable.reports { type }`计数器。 （以下部分取代：报告没有根跨度。)
 -**遥测类型和审查清理（所有者，2026-10-18）：**`Context.telemetry`始终是`TelemetrySpan`（默认值:
   noop span）；适配器（`TelemetryContext`与只读`metrics`/`propagation`）仅由主机持有
-  （`createHost`，`HarnessOptions`）开始根，从来没有放入上下文;pi-ai的选项是'遥测？:
-  TelemetrySpan`. Code that only has a Context calls the generic `addEvent'（无类型事件助手，无强制转换，无
+  （`createHost`，`HarnessOptions`）开始根，从来没有放入上下文;pi-ai的选项是`telemetry?:
+  TelemetrySpan`. Code that only has a Context calls the generic `addEvent`（无类型事件助手，无强制转换，无
   鸭打字）。 报告是当前跨度上的事件加上计数器和`onReport`;在任何跨度之外只有
   后两者。 `TaskOptions.trace?: TelemetryCarrier | "root"`（缺席：继承）。 没有防止损坏的适配器的保护。
   遥测从不只是为了测量而行走或读取数据（检查点事件仅比较相位）。 仪器缓存是
@@ -389,7 +389,7 @@
 -**验证成本（D9）：**（**部分**被R9（没有开发者行走：到处都有一个行为）和R7（为每个调用者验证的参数，输入标准化））文档值在生产中不会违背其模式。 相反，每个
   文档记录存储与它一起编写的模式的指纹（从
   结构模式，忽略描述和标题；在创建时编写，并在`migrate`之后使用新的基础）。
-  在访问时，Chord将令牌的指纹与记录的指纹进行比较：相同版本但不同的指纹失败
+  在访问时，Chord将 token 的指纹与记录的指纹进行比较：相同版本但不同的指纹失败
   对象`broken`（"没有版本碰撞的模式更改"）。 总是开着，O(1)。 每个结构架构更改都需要
   一个版本凹凸（一个加性变化得到一个微不足道的`migrate`）。 派生和可读性在
   生产；在开发中，值可以作为错误查找器（提交时的文档，发布时的状态）进行。 输入来自
@@ -454,9 +454,9 @@
   主体不是主机主体（来宾、所有者、任何客户端，也在通过受信任的IPC中继时），一次与
   提供程序的模式；来自服务器和工作程序代码的调用在生产环境中不被验证。 结果未在
   生产。 提供程序模式在首次使用时会延迟编译，并缓存在由模式键入的`WeakMap`中
-  对象；旧的令牌及其编译的模式在重新加载后由GC收集。
+  对象；旧的 token 及其编译的模式在重新加载后由GC收集。
 -**合同描述每个旅行一次（链接，指纹）：**（**部分被R6取代（电线上没有描述；严格的指纹））持有发送指纹；提供者要求
-  描述一次，并缓存每个链接解析的令牌;缓存与链接一起死亡。
+  描述一次，并缓存每个链接解析的 token;缓存与链接一起死亡。
 -**成本保护：**（**在部分**中被R9取代（计数器是普通的遥测指标，总是打开的；没有测试模式）和T7（每个保持部分在其原点编码一个，在继电器没有编码））在正常测试运行中计数测试（在测试模式Chord计数全值行走，深度副本,
   编码、模式验证和实现；每跳一个测试断言计数，例如在
   500kb文档，有10个查看器：没有行走，没有副本，每个链接一个编码，没有验证）和一个`vitest bench`
@@ -639,7 +639,7 @@
   完成或最多30秒后;在较长的脚本中重新加载会中止它，并且该回合失败。 最多重装一次后
   30s的旧代码继续运行。
 -**Q8，注册管理机构所有权和版本（所有者，2026-10-19）：**每个注册管理机构一个权威声明，来自
-  定义facet（`compose`，version，`accepts`）;其他令牌只识别它;重新加载以原子方式替换它。
+  定义facet（`compose`，version，`accepts`）;其他 token 只识别它;重新加载以原子方式替换它。
   `accepts`3（第三方插件是p3的明确目标），由定义方面拥有，纯粹，遵循
   文档、对象类型和作业的所有者-适配器模式；没有匹配版本或适配器的贡献是
   遗漏并报告，而不是加载错误;贡献没有模式检查。 贡献的每个使用网站
@@ -751,12 +751,12 @@
   只有Durable的Session行写入Durable的表。 发件箱只会携带生成的行。 叉子的叉子
   并像今天一样在父工作中选择一个条目（可倒回文档保留其历史记录）。
 -**S13，一个文档引擎（所有者，2026-10-21；商店审查）：**商店包含一个文档引擎，由
-  Durable的`StoreStorage`和直接由Chord（Chord保持没有Durable依赖）。 地址'（命名空间，所有者，种类,
-  钥匙？）` with an opaque `owner` string chosen by the adapter (Durable: `session`, `conversation：7`, `task：31`;Chord:
+  Durable的`StoreStorage`和直接由Chord（Chord保持没有Durable依赖）。 地址`(namespace, owner, kind,
+  key?)` with an opaque `owner` string chosen by the adapter (Durable: `session`, `retire(id)`, `{ op: "dropIndex", table, name }`;Chord:
   主机/对象类型）;记录每个化身与`history: "latest" | "full"`，`createdAt`，`retiredAt`，不透明
-  `meta`;修订(基础与版本和可选指纹,三角洲). 步骤外读取：'find(address,at,
-  上下文）`, `load（id，at，上下文）` (reconstructs base plus deltas once; no cache), `list（查询，限制，光标,
-  上下文）` ordered by id or key. Writes inside the step: `create（记录，基础）`, `change（id，内容）`, `retire（id）`,
+  `meta`;修订(基础与版本和可选指纹,三角洲). 步骤外读取：`find(address, at,
+  context)`, `{ kind: "ops", ops }` (reconstructs base plus deltas once; no cache), `list(query, limit, cursor,
+  context)` ordered by id or key. Writes inside the step: `!==`, `task:31`, `conversation:7`,
   通过引擎的检查（每个地址一个活的，在更改之前创建，在相同版本的基础上进行增量，什么都没有
   退休后）；`latest`在新的基础上和退休后修剪修订。 呼叫者决定基地或三角洲
   （`checkpointWhen`）并保持他们的内存跟踪器今天（Durable的Session缓存，引脚和驱逐不变）。
@@ -819,8 +819,8 @@
   追赶例程比较它与商店。
 -**索引定义记录（所有者，2026-10-21）：**索引内容从不记录（每个后端维护
   它们来自行），但它们的定义是：当拥有对象在驱动程序上启动时，存储比较
-  声明索引与现有的索引，并创建或删除差异，记录为'{op："索引"，表，名称,
-  列}` and `{op："dropIndex"，表，名称}` (after a migration's `ready`）;每个副本都应用它们。 每个
+  声明索引与现有的索引，并创建或删除差异，记录为`{ op: "index", table, name,
+  columns }` and `WatchCall<T>` (after a migration's `ready`）;每个副本都应用它们。 每个
   存储、导出和外部工具看到的文件的副本是相同的和自我描述的。 索引从不
   影响结果（按索引列加上主键的查询顺序;没有字段的行按规则排除）。
   成本：没有插件的副本维护它们从不使用的索引;添加索引会在应用期间构建它。
@@ -909,8 +909,8 @@
   重新启动持有的编码器；消费者删除在新的`bound`之前到达的持有的所有内容
   （按方向顺序）。 Q3的规则保持不变（在之前的债务耗尽后，每次持有一张快照，最低
   间隔）。 链接下降仍然是一个离开. 取代"释放保持和重新保持"（R19，设计§3）。
--**例程获取自上次运行以来的更改（所有者，2026-10-21）：**（**被"可监视和一个监视API"取代**：每提交帧）的自我。例程。on（可读，（值，更改,
-  ctx)=>...)` runs one call at a time with the latest value; `changes` is `{kind:"ops",ops}`(自
+-**例程获取自上次运行以来的更改（所有者，2026-10-21）：**（**被"可监视和一个监视API"取代**：每提交帧）的`self.routines.on(readable, (value, changes,
+  ctx) => …)` runs one call at a time with the latest value; `changes` is `value | failed`(自
   上一次运行，按顺序，提交的op数组通过引用保存，从不重新扩散）或`{ kind: "reset" }`（第一个
   运行，或超过n个ops堆积）。 与Durable的watch溢出和链接的`reset`相同的规则，每次运行应用;
   只需要值的例程忽略`changes`。
@@ -938,7 +938,7 @@
   `WatchHandle<T>`,listener `(value, ops, ctx)`,overflow→one `[["r", newest]]` frame;documents,derives,reference
   成员，`constant`，Durable的观点;唯一可以成为合同成员国或上网的那种。
   `NativeWatchable<T>`(任意进程内值):`value`+`watch(ctx)`→`NativeWatchHandle<T>`,listener`(value,
-  ctx)`, a change is a new value by identity (`！==`;改变现有的本机值通知没有人），溢出
+  ctx)`, a change is a new value by identity (`job.abort(id, ctx)`;改变现有的本机值通知没有人），溢出
   折叠到最新的值，从不ops;`self.writable(initial)`（具有`set`）和组合注册表值。 两者兼而有之
   共享一个生命周期实现（`watch`、`start`、`stop`、`closed`、`WatchEnd`）并携带显式运行时类型
   标签；`NativeWatchable`被拒绝作为合同状态，即使它的当前值恰好是JSON。 衍生品可能
@@ -1042,8 +1042,8 @@
   强制执行；类型级别和声明检查只允许标量帮助器（`str`、`int`、`bool`、`oneOf`）
   嵌套。 细化L1第2部分（"逐字段，无打字盒"）。
 -**`bindProvider`（所有者，2026-10-22;L1构建）：**`serve`（L4）每次加载一次调用`bindProvider(Type, accepts)`并
-  重新加载：它运行`checkAccepts`一次，并保持验证的映射（冻结）;每次调用'checkArgs（提供者，方法,
-  raw，boundVersion）'检查绑定版本的架构并直接映射到当前版本。 条件
+  重新加载：它运行`checkAccepts`一次，并保持验证的映射（冻结）;每次调用`checkArgs(provider, method,
+  raw, boundVersion)`检查绑定版本的架构并直接映射到当前版本。 条件
   （所有者）：没有泄漏。 绑定仅由服务类型的注册和飞行中的呼叫持有;没有全球
   由协定或绑定键控的强缓存（仅在`WeakMap`s中由模式对象键控的编译模式）；GC测试
   显示一个绑定，它的映射和编译的模式在删除（重新加载）和最后一个调用解决后被收集。
@@ -1138,11 +1138,11 @@
   一次：当一个对象结束时，每个正在运行的调用者立即得到`released`；处理程序继续运行
   中止上下文下的后台，无法提交（`self.tx`抛出`released`）。 调用者上下文的调用
   在其处理程序运行之前，已被中止被拒绝。 每个调用都在`withAbortSignal(objectEndingSignal,
-  callerContext)'（每个对象一个控制器；调用者的取消只中止其自己的调用）。 冻结的v2内核,
+  callerContext)`（每个对象一个控制器；调用者的取消只中止其自己的调用）。 冻结的v2内核,
   它的测试，建立在其上的操场和内核步骤文档被删除（`4a54fc38b`）;`Watchable`上行
   成`src/watch.ts`(`a2fd25f56`)。 构面完全由主机的主体类型（不变）键入。
--**没有派生名称，没有`null`用于无参数方法（所有者，2026-10-22;slice-1评论）：**'self。派生（来源,
-  计算）` takes no name: the name existed for `previous`（删除，W14）;在重新加载时，暴露的派生由它们的
+-**没有派生名称，没有`null`用于无参数方法（所有者，2026-10-22;slice-1评论）：**`self.derive(sources,
+  compute)` takes no name: the name existed for `previous`（删除，W14）;在重新加载时，暴露的派生由它们的
   成员名称，内部的重建（切片7仅在真正需要出现时才添加匹配）。 一种无
   参数在API中省略了它们：引用调用`ref.bump(ctx)`，实现是`bump: async (ctx) => …`;
   形状由合同固定每个方法;`null`保持内部和导线形式。 完善L1回合-1
@@ -1168,12 +1168,12 @@
   在`benchmarks.md`。
 -**Wire协议（所有者，2026-10-22;slice3a评论）：**该协议适用于类型化的`Message`（一个TypeBox
   模式，`MESSAGE`，也在每次解码后检查）；编解码器是可插入的每个链接：`binaryCodec`（类字节，varints,
-  原始id，JSON值；流式令牌大约23b，而不是98）和`textCodec`（增量式JSON元组，没有字段
+  原始id，JSON值；流式词元大约23b，而不是98）和`textCodec`（增量式JSON元组，没有字段
   名称），通过电线尺寸，计算和内存的基准进行比较。 成员、方法和变体名称作为索引传播
   进入持有的绑定版本；删除该版本的重新加载首先结束持有（切片7）。 按层检查：
   编解码器的结构解码，`MESSAGE`信封，绑定版本（id，索引，顺序），然后是所有者
   （`checkParams`，`checkArgs`，Delta的解码器）。 内存链接提供`queueMicrotask`（无节点Api）。 A
-  2,000-令牌回复从大约196KiB下降到大约46KiB。 取代R1/Q4的JSON头帧。
+  2,000-词元回复从大约196KiB下降到大约46KiB。 取代R1/Q4的JSON头帧。
 -**Slice3b批准（所有者，2026-10-22）：**引用生存链接下降（`loading`，值可读，调用排队
   有自己的截止日期，并按顺序发送，发送的调用失败），跨链接的远程引用的一个所有者重新持有
   在每个`connect`上，重新持有可能会绑定另一个变体;`ref.state`（`loading`/`live`/`failed`/`released`）是一个
@@ -1258,14 +1258,14 @@
 -**Docs（所有者，2026-10-24）：**`design.md`成为所有规则的一个当前语句，在同一个提交中更新
   作为每个决策;`mechanisms.md`折叠到它，`carry-over.md`到`slices.md`;决策日志保持完整为
   历史和原因;切片规格在切片后保留为历史。 移动中什么也没掉.
--**切片4b：`host.activity`是一个可监视的（所有者，2026-10-24）：**一个JSON `Watchable`'{引用，调用，作业,
-  linging}`，每个微掩码转弯最多发布一次（设计§3的"一个可读"）。
+-**切片4b：`host.activity`是一个可监视的（所有者，2026-10-24）：**一个JSON `Watchable`的`{ references, calls, jobs,
+  lingering }`，每个微掩码转弯最多发布一次（设计§3的"一个可读"）。
 -**Docs合并（所有者，2026-10-24）：**根据"Docs"中的决定应用：`design.md`现在声明每个当前规则
   （`mechanisms.md`逐段折叠，其17个陈旧点固定，然后删除）;`carry-over.md`是
   `slices.md`的"结转"部分（AGENTS.md 更新）。 解决了什么切片1-4a建立，如批准：重置做
   不存在（每源流控制）；受信任的链接只跳过`MESSAGE`检查；停靠的调用等待其
-  引用的`readyTimeout`（没有per-`get` `parkTimeout`）;对象退避是per identity;'host。get(类型,params,
-  上下文，选项）` takes a context and `host。hold` returns at once and never rejects; a native's `close'获取
+  引用的`readyTimeout`（没有per-`get` `parkTimeout`）;对象退避是per identity;`host.get(Type, params,
+  context, options)` takes a context and `{ items, next }` returns at once and never rejects; a native's `close`获取
   `(value, reason, context)`;本地对象的处理程序充当主机的主体。 仍然开放，在设计中列出
   §26 (#24-#29): 后来机制的超时，`host.root`的签名，迁移提交如何到达消费者,
   压缩在浏览器链接，断路器，削减C3/C4/C11。
@@ -1453,12 +1453,12 @@
   `store.close()`在`host.close(ctx)`之后;在`storage_failed`上商店停止，主机关闭，应用程序关闭或
   重新开放。 没有`openNodeStore(path)`快捷方式。
 
-  ``'ts
-  const store=await openStore(sqliteBackend(await openNodeSqliteDatabase(join(dir,"session.sqlite"））），ctx）;
-  const worker=createHost<P>({address:Session({id}),principal,store,onError});
+  ```ts
+  const store = await openStore(sqliteBackend(await openNodeSqliteDatabase(join(dir, "session.sqlite"))), ctx);
+  const worker = createHost<P>({ address: Session({ id }), principal, store, onError });
   …
-  等待工人。关闭(ctx);
-  等待商店。关闭();
+  await worker.close(ctx);
+  await store.close();
   ```
 -**一个Chord事务进入提交步骤，就像Durable的那样（所有者，2026-10-26；切片6a点2："如果这是
   Durable的验证流程我们也应该在这里使用它";检查Durable的`#runCommit`）：**对象的行~~（和
@@ -1473,10 +1473,10 @@
   进入队列并像以前一样同步提交（W12）：没有额外的等待或承诺。
 
   ```
-  line->fn->(abort/error:discard)->prepare,checkpointWhen
-    - >等待商店。commit(writes,adopt)//queue;BEGIN;revision,version,rows,outbox,head;COMMIT
-         采用（seq）=主机。批次。提交(()=>{持久化;内存中;暂存})
-    - >发布行->结算暂存->撤销草稿
+  line -> fn -> (abort/error: discard) -> prepare, checkpointWhen
+    -> await store.commit(writes, adopt)   // queue; BEGIN; revision, version, rows, outbox, head; COMMIT
+         adopt(seq) = host.batch.commit(() => { persisted; in-memory; staged })
+    -> release line(s) -> settle staged -> drafts revoked
   ```
 -**平面文档被删除；持久化数据保留在对象中（所有者，2026-10-26；切片6a点5；评论
   `/tmp/facet-persist-review-{astra,fable,opus,sol}.md`):**cut c16accepted(取代其在"Slice1"中的拒绝
@@ -1508,12 +1508,12 @@
   提交状态：`edits.get(key, ctx)`，`edits.page(q, limit, ctx, { after? })`，`edits.rows(q, ctx)`,
   `edits.count(q, ctx)`。 `tx.get`仅存在于表中（文档保留`tx.draft`）。
 
-  ``'ts
-  自我。tx(异步(tx)=>{
-    const旧=等待tx。获取(编辑,{id});
-    tx。把（编辑，{。..行，在：现在}）;
-    tx。updateWhere(edits,(e)=>prefix(e.path,from),{path:replacePrefix(from,to)});
-  }，ctx）;
+  ```ts
+  self.tx(async (tx) => {
+    const old = await tx.get(edits, { id });
+    tx.put(edits, { ...row, at: now });
+    tx.updateWhere(edits, (e) => prefix(e.path, from), { path: replacePrefix(from, to) });
+  }, ctx);
   ```
 -**`rows`迁移的块（所有者，2026-10-26；切片6a点6）：**每个提交100行，一个固定的常量。
   在slayer上测量（`node:sqlite`，WAL，20,000行约3KB，主键`UPDATE`加上发件箱`INSERT`
@@ -1579,8 +1579,8 @@
 -**失败是watch电话;每个变化都会治愈（所有者，2026-10-27："B"，"美丽，让我们做吧"）:**
   延伸"在重新绑定上获得治愈"。 （1）一个失败的派生重新计算它的来源的每一个以后的变化（和一个
   重新绑定），所以一旦它得到一个可以计算的值，它就会愈合。 (2)watch通过可恢复的故障保持打开状态:
-  监听器得到一个标记的调用`{ kind: "failed", error }`，下一个好的值为'{kind:"value",value,
-  ops:[["r",value]],已退役}`; the call is a tagged union (`watchcall<T>`: `value/failed`;原生watch
+  监听器得到一个标记的调用`{ kind: "failed", error }`，下一个好的值为`{ kind: "value", value,
+  ops: [["r", value]], retired }`; the call is a tagged union (`Harness.open`: `PathGate.unlinked`;原生watch
   `NativeWatchCall<T>`：`{ kind: "value", value } | { kind: "failed", error }`），因此编译器使每个侦听器
   处理失败（可选的`error`字段将让`({ value }) => render(value)`呈现旧值）。
   取代"一个退休机制"的监听器包`({ value, ops, retired }, ctx)`和`({ value }, ctx)`
@@ -1617,8 +1617,8 @@
   获取原因`ended`（对象结束），`closed`（主机，存储，本机），`settled`（调用后的`ctx.get`）,
   `version`（旧手柄），`discarded`（印章处的交易）;持有者自己的释放保持`released`
   没有理由。 （2）内部结果为`done | failed { error }`；尝试的`Outcome`为`Activation`,
-  乔布斯的`Ended`是`Settled`。 (3)`DocumentSlot.remove`为`retire`;`StoredChange`为'create/change|
-  retire`. (4) The wire's `cancel` message is `abort`; a native's close reason `stop` is `close`; ~~`job.中止(id,ctx)`
+  乔布斯的`Ended`是`Settled`。 (3)`DocumentSlot.remove`为`retire`;`StoredChange`为`create | change |
+  retire`. (4) The wire's `cancel` message is `abort`; a native's close reason `stop` is `close`; ~~`ack.events`
   返回`"marked" | "terminal"`(Durable的话)~~(**superseded**,owner2026-10-27:Durable的`abortTask`存储一个
   标记并加入运行，Chord的6a中止只在内存中触发信号；`job.abort(id)`停留在6a，变为异步
   并与6b中的持久作业一起存储，其结果选择在那里）。 （5）谐音：本店的`Staged`为`StagedWrite`，其`Phase`
@@ -1626,8 +1626,8 @@
   （6）上下文最后：`runState.change(fn, ctx)`，`host.route(Kind, options, ctx)`，`store.close(ctx)`（作为Durable的
   `Storage.close(context)`;取代"Slice6a small items"（1）的"no context"）。 (7)`failed`和`gone`携带
   线错误格式(`WireError`)。 （8）`HostError`：`failure`其中值为`FailureCause`，`error`否则;
-  位置`{ kind: "on" | "onLive" | "native", position }`。 (9)商店类型为Durable's:'历史:"最新"|
-  "rewindable"`, pages `{items,next}`, a singleton's address has no key (`""`仅在列中）。 (10)该
+  位置`{ kind: "on" | "onLive" | "native", position }`。 (9)商店类型为Durable's:`history: "latest" |
+  "rewindable"`, pages `host.hold`, a singleton's address has no key (`""`仅在列中）。 (10)该
   监听器参数为`call`；持有`served | relayed`；`put.v`为`version`。 Durable的公共API(pi上游,
   与组1):(11)`onReport(report)`与`report.kind`和`report.error`;`session_failed`是`storage_failed`。
   (12)`subscribeCommits`是带有观察者形状的`observeCommits`(`{ value, detach }`)；文件观察器以
@@ -1700,8 +1700,8 @@
   和行为（`abortTask`）：存储正在运行的运行中止并触发其信号，解析`"marked"`一次`run`
   已结算；结束运行仅被标记；阻塞运行被删除（`"marked"`，作为Durable的孤儿）；没有未结算运行
   使用该id解析`"terminal"`（Chord不保留稳定运行，Q9）。 取代"工作。中止停留到6b"。
--**Slice6b D8：每次更改运行状态的延迟持久性（所有者，2026-10-27："同意"）：**`ctx。状态。更改(fn,
-  ctx，{persistence：{kind："deferred"，withinMs？ }})`, Durable's `CommitPersistence'shape(默认1,000ms):
+-**Slice6b D8：每次更改运行状态的延迟持久性（所有者，2026-10-27："同意"）：**`ctx.state.change(fn,
+  ctx, { persistence: { kind: "deferred", withinMs? } })`, Durable's `CommitPersistence`shape(默认1,000ms):
   在结果被记录之前，在结束时，或
   在`withinMs`之后;崩溃会丢失未存储的内容。 现在只运行状态文档。
 -**切片6b D9：`self.follow(attach)`遵循Durable的观点（所有者，2026-10-27："听起来不错"）：**一个通用的Chord
@@ -1714,8 +1714,8 @@
   `durableView`部分。
 -**Slice8是"Registry and `host.root`";harness对象是p3的(owner,2026-10-27:"we want to get chord done
   这个星期。 p3需要设计，下周。 只需要"）中的所有Chord基元：**Chord构建基元
-  Harness需求（注册，`self.writable`，`retryOn`，a `RegistryReader` for Durable，`host.root`，'Chord（fn,
-  上下文）`); the harness object (`Harness。open` over `StoreStorage`, `resume()'启动屏障后，模型,
+  Harness需求（注册，`self.writable`，`retryOn`，a `RegistryReader` for Durable，`host.root`，`chord(fn,
+  context)`); the harness object (`read({ id, offset, length })` over `StoreStorage`, `resume()`启动屏障后，模型,
   environments and extensions registry）是p3的基本代码，在Chord中仅作为示例或测试显示。 计划：ChordV2
   （6b，7，8，9）本周，p3下周的设计。
 -**片6b R1:退休每记录由`history`(业主,2026-10-27:"sgtm";规范审查,所有四个审稿人
@@ -1735,8 +1735,8 @@
 -**切片6b：所有者名称和索赔，没有`pi.durable`（所有者，2026-10-27："似乎合理";取代D2和D5
   `pi.durable`类型名称和D5的"每个商店一个`StoreStorage`"规则）：**商店中的每个表和文档都属于
   给一个所有者的名字，每个商店索赔一次。 具有空参数(p3)的`local`对象在首次声明其类型时声明其类型
-  声明持久化数据（`self.table`，持久化`self.state`，持久化`self.job`）;`StoreStorage。开放（商店，所有者,
-  ctx）` claims `owner`; a second claim of a name is refused (`invalid/args`）：第二个Harness，或插件类型
+  声明持久化数据（`self.table`，持久化`self.state`，持久化`self.job`）;`StoreStorage.open(store, owner,
+  ctx)` claims `owner`; a second claim of a name is refused (`invalid/args`）：第二个Harness，或插件类型
   符合安全带的名字。 `StoreStorage`通过store声明自己的表（`entries`，`tasks`，...），路径
   `self.table`采用，命名为`"<owner>:<table>"`，并将其文档写入引擎的命名空间中的`owner`下
   （Durable的作用域;更正2026-10-27，它是"`durable`"）。 在p3中，Harness对象传递它自己的类型（`StoreStorage.open(store, Harness.name, ctx)`;基代码给出
@@ -1757,7 +1757,7 @@
   `(owner, namespace)`;所以打开Durable的对象也可以在同一个owner下声明自己的持久化数据
   名称，并且两个Harness可以在两个所有者名称下共享一个商店（所有者："似乎可以"）;第二个
   同一所有者上的`StoreStorage`被其表拒绝。 "每个商店一个Harness"不是规则，只有p3如何使用它。
--**Slice8D1：注册表的令牌是共享的，其提供者为其提供服务（所有者，2026-10-27："b"，"是"）：**令牌
+-**Slice8D1：注册表的 token 是共享的，其提供者为其提供服务（所有者，2026-10-27："b"，"是"）：**token
   `defineRegistry<C, V>(name, { version })`只携带身份（由每个贡献者捆绑，作为一个合同）；
   定义插件的facet为它提供了`host.serve(R, { compose, accepts? })`，因为它服务于对象类型。 一条规则
   对于版本化的东西：共享定义（对象类型，注册表）将其适配器与提供程序保持在一起;a
@@ -1805,7 +1805,7 @@
   重试重新加载插件的激活（未停放）和退避等待对象;报告的`parked`涵盖
   交换和重试（它们的第一次依赖关系检查），重新启动一次报告；交换尝试被密封
   一旦它的调用结算（以`closeTimeout`为界）并且交换结束，它的工作调用就结束了
-  代码；一个卡住的旧例程调用报告`drain_timeout`，并由旧例程调用的共享令牌；一个交换
+  代码；一个卡住的旧例程调用报告`drain_timeout`，并由旧例程调用的共享 token；一个交换
   到另一个变体发送保存一个新的`bound`;本机重新启动在内存中结束运行`aborted { reload }`，而
   持久的跟随6b R3（停止，恢复每`resume`，没有重新启动计数）；暂存是同步的
   （`installing`从一个分阶段的工厂测试）；一个被删除的对象的成员源和固定的密钥被交给下一个
@@ -1839,10 +1839,10 @@
   实例的文档句柄或引脚通过引用比它更长：分离的引用只保留最后一个
   值和它的失败；释放它会使它们和它的绑定下降；停止有键的watch会使它的引脚下降。 （4）链接上的相同规则：副本保留其最后的值
   当其保持失败时可读。 （5）一个较旧的consumer（`accepts`）附加到对象实例的共享映射
-  对于它的版本：每个成员一个派生`(current) => old`，第一次使用时，当没有引用该`(current) => old`
+  对于它的版本：每个成员一个派生`(current) => old`，第一次使用时，当没有引用该 (current) => old
   版本被留下，与实例一起消失（每个版本每个提交一个映射和一个差异，无论旧的数量如何
   实例不接受的版本没有成员（未绑定，最后保留的值）。 参考知道
-  它的版本来自它制作的合同令牌。 没有什么比它的对象实例更长;没有任何东西被移交。
+  它的版本来自它制作的合同 token。 没有什么比它的对象实例更长;没有任何东西被移交。
   保持：请求永远不会在代码更改结束，在rebind上恢复，`accepts`的参数和结果。 一个简化
   对切片6a到7b的审计遵循7b的提交（所有者："在最后的切片中添加了多少其他这样的废话"）。
   经过差距检查（Astra，Sol，Opus）和构建（所有者，2026-10-29："我接受建议"）:
@@ -1884,8 +1884,8 @@
   机械;一个组件`chord/plugins`（发现，构建，评估，`pluginFile`，守望者，`rollout`）在
   `src/node/plugins/`，用v2的入口点导出；它在创建时关闭V8的编译缓存；重新加载
   保持明确（观察者标记，从不适用）。 取代"Slice7b's"的单独`loader`和`dev`子路径
-  开放点"（5），（6）。 (3)`installDependencies(plugin, ctx)` as coding-agent安装包依赖`'npm
-  安装--omit=dev--legacy-peer-deps--ignore-scripts--no-audit--no-fund'在插件的真实目录中，
+  开放点"（5），（6）。 (3)`installDependencies(plugin, ctx)` as coding-agent安装包依赖`npm
+  install --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund`在插件的真实目录中，
   命令可复盖）。 （4）跨插件导入：发现的插件的任何文件，复制，记录为合同和
   只有副作用-免费模块，由构建列出，没有静态检查。 (5)`pluginFile`由
   `require`评估通过。
@@ -2069,8 +2069,8 @@
   `fileResponse`拒绝外国请求，是`attachment`，除非路由说内联，内联的得到一个
   `sandbox` CSP。 该应用程序只决定某人是谁，哪些路由是页面，其额外的CSP源及其成帧器。
   替换安全审计的CSRF问题；扩展R4。
-  Relays(owner:"sure"):一个贡献可以声明'relays:[{name,verify(request)=>{origin,framer}|
-  undefined}]';admission调用他们的请求，该请求将在loopback（p2's）上被拒绝转发标头
+  Relays(owner:"sure"):一个贡献可以声明`relays: [{ name, verify(request) => { origin, framer } |
+  undefined }]`;admission调用他们的请求，该请求将在loopback（p2's）上被拒绝转发标头
   Radius relay）;一个经过验证的得到`provenance: { kind: "relayed", relay, origin }`及其成帧器允许它,
   未经验证的人被拒绝;`authenticate`决定其主体。
 -**HTTP服务器是一个本机对象（所有者，2026-10-31："仍然不相信服务器不能是本机对象；它是一个
@@ -2101,8 +2101,8 @@
   （`hono.all("/*", (c) => http.fetch(c.req.raw))`，一个快速适配器）并将升级传递给适配器。 一样的
   路由随后在其他运行时上运行（Bun，Durable对象，设计§26#16）。 建于第10片固定轮
   （reworks `server.ts`，`request.ts`，`response.ts`;路由器，准入规则和说明停留）。
--**Slice10fix round,three small points(owner,2026-10-31:"yes on fileResponse etc"):**(1)`fileResponse(path,{
-  根？ })`: with a `root'，一个文件的真实路径位于它的外部（符号链接）被拒绝403;没有一个路径
+-**Slice10fix round,three small points(owner,2026-10-31:"yes on fileResponse etc"):**(1)`fileResponse(path, {
+  root? })`: with a `root`，一个文件的真实路径位于它的外部（符号链接）被拒绝403;没有一个路径
   受信任（插件自己的文件）。 (2)macOS和BSDs上的工作器锁在一个过时的锁文件上失败关闭，
   错误命名它（没有接管;Linux和Android使用抽象套接字并且不受影响）。 (3)路线的开销:
   Opus的两个装饰，在`fetch`返工后再次测量，以及带给所有者的数字。
@@ -2129,8 +2129,8 @@
   自己的链接）作为崩溃。 一个`running`工人丢失的链接现在是一个停止：孩子被停止（grace5s，然后
   杀死），`worker_link_lost { address, error }`上报，地址不失效，其持有路由解析
   再次（内核在保持的链接下降后解析一次）：一个新的worker在退出后启动。 无重启循环：a
-  地址最后一次恢复后一分钟内的第二个丢失链接失败，与以前一样，公共错误'worker
-  失去了它的链接` (`worker_exited` and `worker_failed` as for a crash). A link lost before `ready'仍然是一个失败
+  地址最后一次恢复后一分钟内的第二个丢失链接失败，与以前一样，公共错误`worker
+  lost its link` (`worker_exited` and `worker_failed` as for a crash). A link lost before `ready`仍然是一个失败
   开始吧。 崩溃，`fatal`s和失败的启动保持失败，直到`retry`或推出（R2不变）。
 -**切片10：接受路由的开销；没有头访问器（所有者，2026-10-31："1是，2否"）：**在`fetch`之后
   返工和节点快速路径一条路由在标准工作台上的普通节点处理程序上花费+20-21µs，预热+12-13µs
@@ -2155,7 +2155,7 @@
   模块，它将其公开为具有路径版本的主机包（`@acme/app/v3`;Chord's
   `@earendil-works/chord/v2`）;该应用程序列出了它仍然提供的版本（一个较旧的作为相同的模块，或一个
   thin layer）;未列出版本的导入是命名可用版本的构建错误。 没有`package.json`字段
-  没有npm范围。 API中的合同和注册表令牌保留自己的版本。 其余的
+  没有npm范围。 API中的合同和注册表 token 保留自己的版本。 其余的
   插件模型是一个提案（`docs/plugin-model/`）。
 -**Pi-ai和Chord下面的模式包（所有者，2026-10-31："我想要模式包"；"如果我们保留它
   依赖在pi-ai中，我们必须能够撕掉它";TypeBox是"可怕的treeshake"）：**一个没有的小包装
@@ -2180,8 +2180,8 @@
   扩展，内置工具和生成的参数（判决，强制参数，提供程序有效载荷和推断
   参数类型相同;所有者："只使用我们的"，没有npm语料库）。 **强制生活在pi-schema**作为一个选择,
   TypeBox的`Value.Convert`规则和pi-ai自己的超集（TypeBox的规则首先在它们冲突的地方）:
-  `compile(schema, { coerce: true })`增加了`coerce(value)`（副本，永不变异）和`parse(value)`（`{ok，值}
-  /{ok,errors}`);pi-ai将其用于每个工具，无论构建的架构是什么（因此plain-JSON MCP工具都会获得
+  `compile(schema, { coerce: true })`增加了`coerce(value)`（副本，永不变异）和`parse(value)`（`{ ok, value }
+  | { ok, errors }`);pi-ai将其用于每个工具，无论构建的架构是什么（因此plain-JSON MCP工具都会获得
   TypeBox规则）。 **错误文本是pi-schema自己的**（没有映射到TypeBox的措辞）。 扩展保持`Type`,
   `Static`，`TSchema`来自编码Agent的捆绑TypeBox（他们看到的pi-ai是compat加上那些）;一个扩展
   作者对已发布的pi-ai进行类型检查不再在那里找到它们（接受："好"）。 **`format`是一个
@@ -2206,7 +2206,7 @@
   直接导入是指向应用程序的API的构建错误。 每个版本的应用程序的API模块(`@acme/app/v3`)
   重新导出应用程序支持的Chord表面（合同和模式构建器，`defineFacet`，`defineRegistry`，
   插件看到的类型）旁边有它自己的小部分（主机类型，主体类型，绑定到它的`defineFacet`，核心
-  合同，注册表令牌）。 应用程序的一个版本号描述了插件从其主机获取的所有内容。 该
+  合同，注册表 token）。 应用程序的一个版本号描述了插件从其主机获取的所有内容。 该
   进程运行一个Chord：仍然列出的较旧的API版本是今天的Chord的一个层;当Chord打破它
   API它将其以前的API作为兼容模块保留一段时间，应用程序的旧版本重新导出;
   一旦删除，应用程序就会删除版本，旧插件在构建命名可用版本时失败。
@@ -2226,9 +2226,9 @@
   类型，以及导入类型不提供的包的文件（在worker中做出反应）被拒绝。 之间的共享UI
   插件：通过导入文件的普通组件（内联到导入器的脚本中，在其构建时冻结），或者
   需要一个活动实例时的注册表（React上下文，其他嵌入的功能）。
-  （4）**注册表令牌上的主机种类**被放置所复盖：一种令牌上使用的令牌存在于该种文件中,
-  所以其他类型不能导入它;只有在以后必须限制共享令牌时，才会显式`hosts`标记。
-  注册表手动版本：读者和作者通过令牌的版本和定义跨版本工作
+  （4）**注册表 token 上的主机种类**被放置所复盖：一种 token 上使用的 token 存在于该种文件中,
+  所以其他类型不能导入它;只有在以后必须限制共享 token 时，才会显式`hosts`标记。
+  注册表手动版本：读者和作者通过 token 的版本和定义跨版本工作
   插件的`accepts`;本机值没有指纹（之前决定，不变）。
   （5）**第三方通过其版本化API获取应用程序的合同：**每个内置插件都保留其合同
   文件；API重新导出应用程序承诺的文件（`export { Notes } from "../plugins/notes/contract.ts"`），因此
@@ -2260,8 +2260,8 @@
   （主机包），没有其他文件，也没有其他文件的合同文件；它可以服务对象，为
   本身内联并贡献给注册管理机构。 当它需要更多的时候，它就变成了一个同名的目录，
   重新加载视为相同的插件。 观察者的`set`标记涵盖了在根顶部出现和消失的文件。
--**单独测试插件（所有者，2026-11-01："让我们这样做";插件模型点6）：**'testPlugin（dir，{kind,
-  模块，存根，开始？，校长？ },ctx`'像生产一样构建插件并将其加载到内存中主机上
+-**单独测试插件（所有者，2026-11-01："让我们这样做";插件模型点6）：**`testPlugin(dir, { kind,
+  modules, stubs, start?, principal? }, ctx)`'像生产一样构建插件并将其加载到内存中主机上
   有内存存储的那种。 一个插件取决于四件事，每件事都没有嘲笑框架:
   该应用程序的API和Chord是真正的模块（仅定义）;其他插件和核心对象达到
   通过合同，所以测试通过存根，普通方面服务于那些带有虚假数据的合同;注册表
@@ -2393,7 +2393,7 @@
   它自己的克隆和链接安装程序（它可以在`node_modules`之外删除）。
 -**外观和主题（所有者，2026-11-02："我想"，然后"做所有的事情";提案`docs/theming/`;折叠成设计§23，2026-11-13）:**
   共享组件来自应用程序的每种类型API模块（基本包中的一个实例）;外观是设计
-  令牌，WEB上`:root`上的CSS自定义属性，应用程序的组件和插件的CSS读取;插件范围
+  token，WEB上`:root`上的CSS自定义属性，应用程序的组件和插件的CSS读取;插件范围
   他们的CSS与CSS模块（`*.module.css`）;终端通过角色获取应用程序的组件和主题查找。 A
   主题是一个注册表中的数据，`Themes`，由工具包在其共享模块中提供，其中包含编写活动代码的代码
   主题为CSS变量（web）和查找（TUI）：套件定义的基本角色集（重音，bg，fg，静音，错误,
@@ -2485,7 +2485,7 @@
 -**Chord v2成为包的根（owner,2026-11-03:"src/old","subpaths","yes","yes","no,chord is
   wip";用于本周将pi-private合并为pi;（`/home/badlogic/chord-root-move/report.md`）：**`src/next`是
   该包的`src`（其主要出口），节点部分`src/next-node`是具有短子路径的`src/node`（`/http`,
-  `/workers`，`/plugins`，`/plugins/runtime`，`/app`和slice11的`/web`，`/surfaces`，`/react`，`/react`，`/tui`,
+  `/workers`，`/plugins`，`/plugins/runtime`，`/app`和slice11的`/web`，`/surfaces`，`/react`，`/tui`,
   `/tui/launcher`;`/surfaces`是`/next/web/server`，在运行中重命名，因为它导出了终端表面的
   服务器端太），共享的基础Durable和env使用获取自己的子路径（`/json`，`/watch`，旁边
   `/context`、`/delta`、`/sqlite`)、`test/next`和`docs/next`上移(`test/`、`docs/`)。 Chord v1，其中只有p2
@@ -2531,7 +2531,7 @@
   紧接着现在是沉默的（对象的结束会像崩溃一样失去它；它的继任者从原来的东西开始
   承诺）。 规则本身保持不变：从上下文开始的内容以它结束;等待它。 未采取：广泛
   或者，任何对象的结束都不是任何人的错误（调用者对象的结束在被调用者上也是沉默的；结束时是一个标签
-  原因而不是令牌的信号）。
+  原因而不是 token 的信号）。
 -**对每个链接正在进行的调用没有限制;方法中的引用充当调用者（所有者，2026-11-03："我猜
   没有它很好，猜猜我们记录它";p2端口footguns7,11）：**v1的`maxCalls`每个链接没有对应物和
   获取none（调用窗口N限制每个原点的调用;部分限制绑定大小）;记录。 `ctx.get`中的一种方法
@@ -2640,8 +2640,8 @@
   "`authorize`是路由的唯一检查";缩小§15（在承认的对象中没有作业）;§31的一个例外
   "状态更改的对象重新启动"。 (1)**带类型化值的准入，仅限远程类型。**合同
   声明`admission: schema`（从未在电线指纹中，从未验证过;它自己的指纹是什么
-  reload的staging comparies)，类型为`{ admit }`，工厂为`(params,principal,,
-  self）`. `admit`声明引用，注册表，派生和实时查询;它在每次尝试中首先运行，一个
+  reload的staging comparies)，类型为`{ admit }`，工厂为`(params, principal, admitted,
+  self)`. `admit`声明引用，注册表，派生和实时查询;它在每次尝试中首先运行，一个
   微任务启动后，无需等待前一次尝试的拆卸。 （2）**一个决策对象
   (`host/admission.ts`)**每个尝试，每个路由的主体和地址：`admit`声明了什么，它声明了什么
   说，它的watch。 它将最后一个允许或拒绝作为一个对象，而值保持相等（规范JSON；a
@@ -2696,8 +2696,8 @@
   上轮的两个开放点）：**（1）**一个失败的录取源和一个新的链接。**持有是
   仅在可读取的当前允许下在新链路上转发。 在最后一个允许下转发的保留
   在源失败时保持在它们绑定的链接上（可用性：失败的源更改没有访问）;
-  当该链接下降，或源失败，而下一个链接是在其途中，他们被收回，'失败
-  {等待}` on the source, and nothing is resolved for them until it recovers (`PathGate。未联系`,
+  当该链接下降，或源失败，而下一个链接是在其途中，他们被收回，`failed
+  { waiting }` on the source, and nothing is resolved for them until it recovers (`kind.ts`,
   `RouteAdmission`)。 它防止的跟踪：源失败，worker崩溃，路由启动新worker
   对于一个没有人可以阅读的人。 只加载的源保持其允许。 拒绝：再次转发
   （"一个持有，一旦转发，只被拒绝收回"），这是构建所拥有的。 (2)**要求拒绝。**一个
@@ -2856,11 +2856,11 @@
   为直至排水沟)。 （6）等待旧的工作，它自己的开放旧的尝试通过停放的依赖或一个
   开瓶器的门等待一次失败，`unavailable/reload_cycle`，命名链。 剩下的（等待离开
   Chord：在没有方法的`ctx`，Durable任务，应用程序的锁的情况下打开的根）在reload drain bound结束。 该
-  绑定削减任何仍在运行的方法（`released`）：长时间的工作属于作业（内存中运行结束'中止
-  {reload}`, persisted ones resume per `resume`)。 将报告继任者发现失败请求的重新启动
+  绑定削减任何仍在运行的方法（`released`）：长时间的工作属于作业（内存中运行结束`aborted
+  { reload }`, persisted ones resume per `resume`)。 将报告继任者发现失败请求的重新启动
   `parked { cause }`。 构建为一个变化与重新启动只删除交换.
 -**一个电话的答案跟随它的状态（所有者，2026-11-05："似乎是可行的，没有任何大的缺点";Petr的报告
-  在主机发送`result`（或转发一个`result`作为中继）之前，它发送页面的
+  在主机发送`result`（或转发一个 result 作为中继）之前，它发送页面的
   该原点的挂起`state`，如果窗口已满（以飞行中的呼叫为界），则通过窗口。 所以当一个
   呼叫解析在页面上，在应答之前提交的应答主机（和中继主机）的每个更改都是
   在那里应用。 页面显示具有React的`useOptimistic`（`TuiScope`的助手）的乐观值，当
@@ -2956,7 +2956,7 @@
   脚本），反对p3的"重新加载第一"。 该套件在服务器上为`AppChanges`（`chord.app.changes`，远程,
   params `{}`）仅对应用程序的所有者（任何其他主体：`forbidden`）：状态`marks`（插件组件的状态
   因为它是）和`apply()`，它运行`applyChanges`并回答`{ steps: { name, failed: string[] }[] }`。 应用程序
-  通过其服务器API重新导出令牌。 拒绝:在信号或启动脚本路由上应用.
+  通过其服务器API重新导出 token。 拒绝:在信号或启动脚本路由上应用.
 -**仅为不受信任的链接调用windows（所有者，2026-11-11："限制一万";来自Pong netcode
   讨论）：**调用窗口N（设计§3）限制一个调用者在一个提供者上同时运行多少个调用；过去的调用
   它在调用者自己的队列中等待，因此触发太多的客户端只会减慢自己的速度。 电话没有饱和
@@ -2989,8 +2989,8 @@
   记录主机的发出计数器（在其`bound`处保持，在其绑定到实例时引用；
   arrival接受接收主机的下一个值），并且在它保持该绑定时仅获取稍后的条目;一个`event`
   每个链接和源的消息，然后在重入围栏之外的同一主机侦听器，输入然后订阅顺序;
-  抛出侦听器结束其订阅(`listener_error`)。 （5）Wire`'event{origin？,活动:[{hold,member,at,
-  值}]}`, `ack。事件（消耗的消息：解析、膨胀、传递或故意丢弃；每个来源一个
+  抛出侦听器结束其订阅(`listener_error`)。 （5）Wire`event { origin?, events: [{ hold, member, at,
+  value }] }`, `defineMessages`（消耗的消息：解析、膨胀、传递或故意丢弃；每个来源一个
   入站转弯；从不与状态ack相结合），每个链接的事件窗口和发射主机的源（主机选项）
   `eventWindow`，默认32：一个完整的窗口（flush的条目，计数，没有队列），事件票命名
   每个消息的发送者（一次转发，过滤状态条目，从不承认自己：一个早期的ack
@@ -3094,8 +3094,8 @@
   `remote()`（没有它的类型错误，运行时的声明错误）;没有放置的远程类型，剩余的
   切片3a（在一个链接上的远程对象，在4a中的主机类型之前）已经消失了，随之而来的是"如果提供服务，这里的回退"
   这里，否则父"及其在第一父链接处的重新放置。 每个远程请求都由其
-  地址单独（依赖模型，`packages/chord/docs/dependencies/`）。 测试和示例获取'放置:()=>
-  务器()'或它们自己的主机种类。
+  地址单独（依赖模型，`packages/chord/docs/dependencies/`）。 测试和示例获取`placement: () =>
+  Server()`或它们自己的主机种类。
 -**暂时没有客户供应商（业主，2026-10-28："是的，暂时没有客户供应商"；评论
   `/tmp/barrier-{astra,fable,opus,sol}.md`）：**客户端保持不可寻址，仅提供`local`类型（设计§3）。
   客户端功能（手机的摄像头，剪贴板，页面的WebMCP工具）通过所有者的状态，如
@@ -3278,13 +3278,13 @@
   单身人士。 在一个退休的源上的派生带有`retired`标志（读者的编辑成员了解到
   的删除）。 密钥成员的版本在切片7中按每个密钥映射（`"refuse"`仅适用于已删除的密钥）。 被拒绝:
   B（带有params的持久化`local`对象：每个实体一个对象，没有列出或退出它们）。 保存一个
-  真实案例：跨链接键控成员（寓言的设计：持有的`bound`/`state`内的键控条目，a'键{持有,
-  添加，drop}'消息，重新持有携带它们的键;或Sol的选择器持有），作为稍后的切片。 选项C（单例
+  真实案例：跨链接键控成员（寓言的设计：持有的`bound`/`state`内的键控条目，a`keys { hold,
+  add, drop }`消息，重新持有携带它们的键;或Sol的选择器持有），作为稍后的切片。 选项C（单例
   地图加上一个查找表，p2的`DraftStore`，`Status`）停留在小集合（§12cookbook）。 建于切片6a
   （大约300-350行），它已经在`handle.at(key)`后面构建了每个密钥源。
 -**密封围栏(业主,2026-10-26;围栏检讨`/tmp/fence-review-{astra,fable,opus,sol}.md`):**
   结束或替换的尝试（处理程序经过流失，排队提交，例程调用，监视交付）被切断
-  每个尝试使用一个令牌，每个作业运行对其状态更改和结果的调用。 (1)密封手柄:
+  每个尝试使用一个 token，每个作业运行对其状态更改和结果的调用。 (1)密封手柄:
   密封后，通过尝试的手柄的新工作被拒绝与`released`（`self.tx`，`ctx.get`）一起使用,
   它首先检查中止信号，一个作业开始，一个例程开始）；尝试的引用仍然可用于它的
   自己的土着人的关闭，然后被释放。 （2）提交在两点检查：当他们进入商店的提交
@@ -3300,7 +3300,7 @@
   例程调用（切片7）。 在Chord之外的当地人的影响是插件的;他们的`close`是荣誉的，他们的
   对Chord状态的写入将通过事务并被隔离。 成本：每次提交一次布尔读取（在内存中）或
   两个（坚持）点。 替换切片6a的每路径规则（"丢弃句柄的`adopt`是一个无操作"，第4场，分阶段
-  作业运行（`Job.end()`之后）;`Documents.seal`/`assertWritable`成为令牌的检查。
+  作业运行（`Job.end()`之后）;`Documents.seal`/`assertWritable`成为 token 的检查。
 -**作业运行属于对象;单身人士留在居民（所有者，2026-10-26;四个围栏评论者'
   后续）：**（1）作业的记录、密钥、活动计数、`running`、运行状态文档和挂起操作属于
   对象（每个作业名称）及其文档；尝试保留作业的实现（`run`，`finish`）和
@@ -3327,7 +3327,7 @@
   一个活的对象"），并且是切片2的意外（每个激活一个新的实例，在它里面创建的文档）。
   用slice6a（carry-over）构建，它需要它;取代slice7的carry-over"运行记录和状态文档
   属于跨尝试的对象（文档属于今天的尝试）"的文档。 决定一样
-  日：印章令牌的规则（"印章围栏"）和作业运行（"作业运行属于对象"）。
+  日：印章 token 的规则（"印章围栏"）和作业运行（"作业运行属于对象"）。
 -**写入携带他们的版本;档案是无损的（所有者，2026-10-26;spec review blocker1，所有四个审阅者）:**
   每个`put`写入都在发件箱和in中显式地携带行的`$v`和每个`json(...)`列的版本
   档案一样（`{ kind: "put", table, row, v: 3, columns: { meta: 1 } }`）；applier从不从
@@ -3352,8 +3352,8 @@
   单独报告。 在构建继续之前，失败的门会向所有者提供数字和选项。 6b重复
   在Durable自己的存储基准上使用`StoreStorage`的门。
 -**发件箱是可选的，内部和版本（所有者，2026-10-26）：**取代部分"商店"和s1/S5
-  每次提交都会写入发件箱。 （1）一个商店只有在打开一个"openStore（后端，ctx）"时才有一个发件箱,
-  {outbox:true})`;该设置保留在商店的元数据中。 没有它，提交步骤写入数据和
+  每次提交都会写入发件箱。 （1）一个商店只有在打开一个`openStore(backend, ctx,
+  { outbox: true })`;该设置保留在商店的元数据中。 没有它，提交步骤写入数据和
   仅限`lastSeq`（测试，web选项卡，服务器的实例存储，同步前的会话）。 打开它的记录"发件箱从
   seq N+1"并且同步层从n处的存档开始;关闭它会删除其提交（稍后启动需要
   再次快照）。 打开另一个设置是一个明确的开关与这些规则，从来没有一个无声的差距。 (2)该
@@ -3453,8 +3453,8 @@
 -**切片4a规格决定（所有者，2026-10-23；`packages/chord/docs/slice-4a.md`）：**每个链接上的心跳
   样，在协议层（`ping`/`pong`;一侧15s pings什么都没有收到，一个链路静默30s
   关闭；具有这些默认值的主机选项）；取代设计§3的"检测信号是适配器的策略"。 文本
-  编解码器可能携带中继链接（每跳每个部分一个解析，接受调试编解码器）。 'resolve(地址,
-  上下文）` takes a Context. Upstream reconnects at a relay are `loading` downstream, then the new `bound`（3b的
+  编解码器可能携带中继链接（每跳每个部分一个解析，接受调试编解码器）。 `resolve(address,
+  context)` takes a Context. Upstream reconnects at a relay are `loading` downstream, then the new `bound`（3b的
   重新保持路径，允许的另一种变体）;流控制重置停留`r` ops。
 -**在原点压缩（所有者，2026-10-19）：**高于阈值（例如16KIB）的JSON部分被压缩一次
   在它的起源，无论链接;字节段保持原始;中继转发它压缩;IPC携带压缩部分
@@ -3529,10 +3529,10 @@
   停放比其`readyTimeout`更长的时间，无论其拦截器（声明顺序命名的第一个，其状态）;
   远程加载条件，`heldOnLink`和时钟重新启动在一个链接去。 还包括一个跨主机环
   其成员等待失败的依赖项。 取代第6号决定的狭隘条件。
--**A12，常规围栏令牌折叠到印章（所有者，2026-10-30："折叠"）：**每次尝试一个印章令牌;后
+-**A12，常规围栏 token 折叠到印章（所有者，2026-10-30："折叠"）：**每次尝试一个印章 token;后
   交换旧的例程调用得到`closeTimeout`完成，然后整个旧的尝试被密封（它的方法调用有
-  同的边界）。 `RoutineContext.fence`和每笔交易的令牌选择。 取代第7b切片第4号决定
-  单独的令牌。
+  同的边界）。 `RoutineContext.fence`和每笔交易的 token 选择。 取代第7b切片第4号决定
+  单独的 token。
 -**A13，表版本围栏保持（所有者，2026-10-30："保持"）：**一个旧的电话卡在重新启动的排水沟上永远不会
   针对迁移的表发出SQL（这将停止存储并关闭主机）。
 -**A14，关键引脚保持实例之间的移交（所有者，2026-10-30："保持"）。**
@@ -3542,7 +3542,7 @@
   地图，一种方法）较弱。
 
 总结：削减A1（`installing`），A2（静态注册表循环边缘）;简化A5（重试跳数预算），A9（一个新的`bound`
-交换后），A10（带电故障后的一个规则），A11（`parked_long`加宽），A12（一个密封令牌）;保留A3，A4，A6,
+交换后），A10（带电故障后的一个规则），A11（`parked_long`加宽），A12（一个密封 token）;保留A3，A4，A6,
 A7，A8，A13，A14，A15。
 
 ## 内核中的可移植性边界
@@ -3621,8 +3621,8 @@ A7，A8，A13，A14，A15。
 -**字节是一个模式类型**（**部分**被Q4取代（IPC携带相同的二进制消息））（`Uint8Array`），本机传输：IPC上的结构化克隆（`fork`与
   `serialization: "advanced"`），WebSockets上的二进制帧。 JSON中没有base64。 （今天一个IPC有效负载是JSON，放气
   和base64编码；一个1mb的压缩数据块增长三分之一或更多。)
--**大型传输由所有者分块，而不是由Chord：**拥有对象提供`begin``'append（{上传,
-  offset,bytes})` / `finish` and `read({id,offset,length})`，大约1MiB的块。 每一边都有一个块;
+-**大型传输由所有者分块，而不是由Chord：**拥有对象提供`begin``append({ upload,
+  offset, bytes })` / `finish` and `get`，大约1MiB的块。 每一边都有一个块;
   等待的`append`是背压；在链接下降后，写入器要求存储的偏移量并恢复；
   所有者超时后将删除未完成的上载。 一个小帮手包装循环。 Chord没有流类型
   （它需要自己的链接丢弃，取消，中继和重新启动的规则）;只有在许多所有者时才重新考虑
@@ -3680,20 +3680,20 @@ A7，A8，A13，A14，A15。
 -**命令式消费者通过相同的流状态获得客户端帮助器，**（**在部分**中被设计部分20取代（流状态由`kind`标记，而不是`status`））而不是第二个服务器协议。 测试,
   脚本、CLI或Agent工具在步骤上循环；web UI监视状态；两者都看到相同的步骤:
 
-  ``'ts
-  async function*steps(flow,ctx){//泛型：任何带有{status,step的流？：{id，。.. } }
-    让最后=0;
-    为(;;){
-      const s=等待直到（流。状态，（v）=>v.状态！=="正在运行"//(v.步骤&&v.step.id >最后),ctx);
-      如果（s.状态！=="正在运行")返回状态;//完成/失败/取消
-      最后=s.step.id;
-      产量s.步骤;
+  ```ts
+  async function* steps(flow, ctx) {            // generic: any flow with { status, step?: { id, ... } }
+    let last = 0;
+    for (;;) {
+      const s = await until(flow.state, (v) => v.status !== "running" || (v.step && v.step.id > last), ctx);
+      if (s.status !== "running") return s.status;     // done | failed | cancelled
+      last = s.step.id;
+      yield s.step;
     }
   }
 
-  const{id}=等待登录。开始({提供者},ctx);
-  为await(const step of steps(等待ctx.get(LoginFlow,{id}),ctx))
-    等待登录。答案({id,步骤:step.id，值：answerFor(step)}，ctx);
+  const { id } = await login.start({ provider }, ctx);
+  for await (const step of steps(await ctx.get(LoginFlow, { id }), ctx))
+    await login.answer({ id, step: step.id, value: answerFor(step) }, ctx);
   ```
 
   为什么不是一个长期持有的服务器`step()`调用：一个链接丢弃失败，消费者无法判断它是否错过了一个
@@ -4052,8 +4052,8 @@ A7，A8，A13，A14，A15。
   一个撤回的第一个观察的观点，而它等待下一个线束。
 -**插件的共享条目是从应用程序运行的插件导入的（主会话，2026-11-29，p4的D5和D98
   返工，ERNDL-1292;Chord变化是马里奥的区域，在推动之前可逆;部分反转，D149，ERNDL-1305,
-  下面）：**问题：应用程序的第三方类型是按包名导入的（'import{PollsKind}from
-  "@acme/p3-polls/kind"`, p3's target API §2), and an apply of a plugin's `kind。ts'必须重建导入它的东西（p3's
+  下面）：**问题：应用程序的第三方类型是按包名导入的（`import { PollsKind } from
+  "@acme/p3-polls/kind"`, p3's target API §2), and an apply of a plugin's `t.render`必须重建导入它的东西（p3's
   决定139)。 在"合同来自插件的代码来自哪里"下，另一个根的插件可以接受它
   仅作为npm依赖项：第二个副本，从服务器运行的版本漂移，在真正的时候永远不会重建
   插件被应用。 规则：一个应用程序命名插件共享的条目（`createPlugins({ shared: ["kind"] })`,
@@ -4241,8 +4241,8 @@ A7，A8，A13，A14，A15。
   该名称保留一个条目）;由parent索引的遗漏。 一个积极的短读是没有结束的文件（读取可能会返回
   少于要求的字节）：读取以无读取结束，或者在读取的字节达到大小后以短读取结束
   `fstat`给出了（一个小文件保持一个读取）。 一个`package.json`的发现徒劳地寻找根的链接通向哪里
-  在根之外，或者在这样一个链接导致什么都没有的地方，是一种缺失的`ManifestRead`（D185：联盟'read|
-  缺少），当一个链接命名它时，它被认为是不存在的，所以它回来要求发现；在一个根里面，根的
+  在根之外，或者在这样一个链接导致什么都没有的地方，是一种缺失的`ManifestRead`（D185：联盟`read |
+  missing`），当一个链接命名它时，它被认为是不存在的，所以它回来要求发现；在一个根里面，根的
   上市已经看到它来了（**由下面的D191**取代）。 两个根到达的路径是较早的根（作为插件）
   是），所以安装的根的重复既不持有也不丢弃它。 在上下文结束后接受的读取开始
   虚无。
@@ -4332,7 +4332,7 @@ A7，A8，A13，A14，A15。
   并保持它的价值，一个列表让它的窗口，所以在差距一个`more`是继任者的），并通过阅读
   继任者的路径，当它被告知。 成本：facade的重新启动会重新运行单独持有的读取器，就像提供商的重新启动为direct所做的那样
   读者。 拒绝：暂停而不是取消订阅（一个被删除的门面的读者将保持所有者的阅读运行
-  对于没有人）；对路径的密封令牌的每次采用检查（相同，`more`将需要它们）；
+  对于没有人）；对路径的密封 token 的每次采用检查（相同，`more`将需要它们）；
   成员（每个引用的地图）；跳过最终声明没有改变的移动（它会擦除一个真实的外观）
   rebind)。 早些时候被拒绝：每个读者一个链式的跟随（每个读者一个封闭保存在门面的参考）。
   **回顾第2轮（Astra；D125）：**一个退休的列表让它的窗口（一个商店在门面之前计算出来）
@@ -4613,7 +4613,7 @@ A7，A8，A13，A14，A15。
   一个留着的附件；附件在解决后就放弃该调用；一个延迟的附加只从一个
   窗口仍然打开;一个列表让一个退休的源的窗口一次（间隙保持其值，结束和请求;a
   暂停结束间隙）。 自源拒绝（6c）保持运行时检查（声明策略）：两个品牌需要
-  除了`Implementation<C>`之外，映射有序成员的本地引用，`Implementation<C>`是一个拒绝的第二个映射类型。
+  除了`Implementation<C>`之外，映射有序成员的本地引用，Implementation<C> 是一个拒绝的第二个映射类型。
 -**回顾第2轮（D250）：**一个窗口走一个变化的拼接，只要新的排序行仍然可以到达它：
   没有剪接的行后面没有改变的行，或者一旦没有剪接就放在它的末尾的行可以取一个
   窗外排，停止行走（一个穿过末端的移除可以让一个后来的拼接在它停止到达窗户的地方；一个
@@ -4627,13 +4627,13 @@ A7，A8，A13，A14，A15。
   提供程序写入一个更改（每个窗口后面的单行删除，无操作拼接，单行插入过去
   个移除之前的末端）。 接管替代方案，当窗口的最后一行是其结束行时停止：复盖
   移除单独运行，并在每个表单的源代码处运行，每次更改一次传递。 附件的观察者和
-  我通过它的令牌到达源，当源让附件离开时切割，所以既不保留源
+  我通过它的 token 到达源，当源让附件离开时切割，所以既不保留源
   放开我。 Staging与此录音自己的`self.ordered`手柄相比;另一个的下降到`oneSource`的拒绝
   （未设置模块）。
--**回顾第4轮（D263）：**运行时观察者保留的令牌既不包含源也不包含主机的任何内容:
+-**回顾第4轮（D263）：**运行时观察者保留的 token 既不包含源也不包含主机的任何内容:
   报告一个迟来的附件的分离需要是单独的解决，直到它解决。 跑步的切片
   一旦整个更改读为拼接，就会产生几个操作，因此一个回退到整个行副本的更改
-  没有。 源状态的每个变化都经过一个setter，它会在下一个setter中削减附件的令牌
+  没有。 源状态的每个变化都经过一个setter，它会在下一个setter中削减附件的 token
   状态不成立。
 
 ## 任何命名空间的消息，每个选项的格式化程序，主机密钥的首选项（ERNDL-1320，2026-11-30;主会话的d280，D281，D282，d286为所有者）
@@ -4644,8 +4644,8 @@ A7，A8，A13，A14，A15。
   崩溃的贡献消息抛出，读取继承的密钥（`constructor`），并回落到
   首次插入的目录（按插件名称排序的包）。 在ERNDL-1244的第2轮评论中发现（Opus S1，Astra
   必须3）。
--**声明上的绑定`t`（D281（b），D282Q1及其附录，D286必须1）：**`renderMessage（消息,
-  语）` calls the bound `t。render`'s own function (`renderData`) with the declaration `definemessages'造
+-**声明上的绑定`t`（D281（b），D282Q1及其附录，D286必须1）：**`renderMessage(message,
+  language)` calls the bound `ctx`'s own function (`renderData`) with the declaration `fn`造
   （`MessagesSource`：它自己的目录按规范区域设置和它的第一个）。 该对象骑在第一个条目
   `t.translations`（`Translation.declaration`，按位置设置，因此两个区域设置下的一个catalog对象标记一次）
   和组成的索引保持它每个命名空间（`TranslationIndex.own`，与它的插件;第一个由插件名称，一个
@@ -5131,7 +5131,7 @@ A7，A8，A13，A14，A15。
   确实需要加载的库是字面的，或者是只拒绝应用程序自己的文件的决定。 块的输入
   通过相同的构建记录在`BaseInputs`中，因此需要像任何基本代码一样编辑一个答案重新启动。
 -**模板和条件目标是esbuild的**（所有者，2026-12-10，通过Chord中的解析器拒绝它们）:
-  ``导入(`./langs/${name}.ts`)``捆绑模式匹配的每个文件和`import(ts ? "./ts.ts" : "./js.ts")`
+  ``import(`./langs/${name}.ts`)``捆绑模式匹配的每个文件和`import(ts ? "./ts.ts" : "./js.ts")`
   这两个文件，每个都是一个块和一个记录的输入；稍后添加到这样一个文件夹的文件只能通过重新启动来获取。
   拒绝它们将在esbuild重写之前对每个输入进行TypeScript和JSX感知解析，这是一个新的Chord
   应用自身代码边缘的依赖关系。
@@ -5650,8 +5650,8 @@ A7，A8，A13，A14，A15。
   对象停止了列表的读取，所以例程没有找到值，并再次等待，周围和周围:
 
   ```
-  #failing:no_value(followers0,start none)→subscribe→follow→memberFollowed(true)→列表读取
-  →第一个值→取消订阅→取消关注→memberFollowed(false),value gone→#failing:no_value→ …
+  #failing: no_value (followers 0, start none) → subscribe → follow → memberFollowed(true) → the list reads
+  → first value → unsubscribe → unfollow → memberFollowed(false), value gone → #failing: no_value → …
   ```
 
   对这样一个成员的派生也做了同样的事情. 例程自己的等待比`openWhenValued`有更多的差距，等待
@@ -5841,8 +5841,8 @@ A7，A8，A13，A14，A15。
 
 -**问题：**一个成员组一个插件传播到一个新的声明（p4的共享文本：一个成员国，三个
   方法、事件成员和它的蜱虫给出的名称）被添加到现有类型的下一个版本中，一个成员在
-  时间，手工写出的每个名称和模式（`addState("text", Text.state.text)`，'addMethod（"textOpen",
-  文本。方法。文本打开。args，文本。方法。文本打开。果）`，......）。 Chord外的一个帮手打不出来：编辑器的
+  时间，手工写出的每个名称和模式（`addState("text", Text.state.text)`，`addMethod("textOpen",
+  Text.methods.textOpen.args, Text.methods.textOpen.result)`，......）。 Chord外的一个帮手打不出来：编辑器的
   一个编辑链之后的类型是Chord自己的，所以助手将不得不放弃持有的成员类型
   依靠。
 -**规则：**成员编辑器获取`addMembers({ state?, methods?, events? })`。 每个条目添加为`addState`,
@@ -5882,8 +5882,8 @@ A7，A8，A13，A14，A15。
     更新在所有。
   - `t`和`t.render`在每次调用时读取主机的语言：`Messages.reading(read)`，其中`useMessages`和
     `TuiScope.messages`使用;钩子保持值快照（每种语言一个新的`t`，所以记忆化的孩子重新渲染）。
-  - 客户端主机的重新加载状态为页面状态，`reloadState(host)`(read and subscribe;`chord.reloads`,'{revision,
-    applying}`)：客户端在使用新集重新加载主机之前移动修订版本，并在重新加载后再次移动修订版本
+  - 客户端主机的重新加载状态为页面状态，`reloadState(host)`(read and subscribe;`chord.reloads`,`{ revision,
+    applying }`)：客户端在使用新集重新加载主机之前移动修订版本，并在重新加载后再次移动修订版本
     解决了。 每个Chord阅读器（`useWatch`，所以`useRegistry`和`useRefState`;`useMessages`;`usePageState`;apps
     通过`useSettled`），在应用正在进行时提交一个新值，或者在一个结束后首先提交一个新值，重新呈现
     它本身两次，每次都在自己的提交中，从它自己的被动效果中；它的簿记只在效果中移动，所以
@@ -6168,8 +6168,8 @@ A7，A8，A13，A14，A15。
   构建"）捆绑它。 p4的`/v1/server`重新导出整个包（Chord的HTTP，pi-ai，Durable）：其读取捆绑
   1405个文件到8.9MB，每个服务器启动时大约260毫秒，每个服务器构面构建都在等待它（它们结束了
   在大约710毫秒;esbuild单独在大约210毫秒内构建它们）。
--**规则：**`HostExports`采用节点主机包应用程序的进程加载，由说明符（'new
-  HostExports(resolution,loaded)`)：读取其中一个节点的节点回答其模块命名空间的名称，捆绑
+-**规则：**`HostExports`采用节点主机包应用程序的进程加载，由说明符（`new
+  HostExports(resolution, loaded)`)：读取其中一个节点的节点回答其模块命名空间的名称，捆绑
   没有;它是主机的`require`答案的实例。 每个其他读取捆绑像以前一样（浏览器的总是）。
 -**测量**（p4的来源，一个实时Pi的数据的副本，3次运行）：服务器方面的构建以大约400毫秒结束
   在730毫秒中，服务器在大约1,100毫秒而不是1,510毫秒后侦听。
@@ -6200,8 +6200,8 @@ A7，A8，A13，A14，A15。
   代理）获取原始帧：`at Xc (https://…/_chord/web/plugins.9f2c….js:7:812)`，缩小，在一个文件中只有Chord知道
   布局（每个插件的组合文件，或应用后插件自己的脚本）。 页面的堆栈是V8的,
   未映射;Chord保留已发布的脚本及其内联映射，并说他们的Url永远不会解析回来。
--**规则：**网页表面回答`pagePosition(url, line, column, fn?)`，只读`'{插件，源，行，列,
-  名字？ }` (lines and columns from 1, `source` relative to the plugin's directory as its map names it), or `undefined`
+-**规则：**网页表面回答`pagePosition(url, line, column, fn?)`，只读`{ plugin, source, line, column,
+  name? }` (lines and columns from 1, `source` relative to the plugin's directory as its map names it), or `undefined`
   对于一个没有保留集的文件（最后四个），一个没有源的位置，或在第一个集之前。 一个插件自己的
   脚本映射通过它的内联映射;通过插件，其部分持有行的组合文件（每个部分的
   创建文件时保留的第一行：一个通过一个新脚本的文本），然后是该脚本的映射。 地图的

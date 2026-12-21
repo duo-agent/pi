@@ -143,7 +143,7 @@ type ReloadedObject = { readonly object: string } & (
 -**在同一主机上，**一个`Binding`，其目标以移除结束，成为未绑定的，并接受第二个`bind`（模型）
   §5）：引用按名称将其成员移动到下一个对象（§13第11项），键控引脚重新引脚，停放的调用flush或reject，presence再次列出它。
 -**消费者自己的重新加载：**新工厂提出新请求（§5的交接）。 外部代码的引用
-  (`host.hold`)保留其调用者传递的令牌；Chord不重新加载调用者代码。
+  (`host.hold`)保留其调用者传递的 token；Chord不重新加载调用者代码。
 -**一个离开`live`**的远程对象（`RemoteObject.failed`在今天的生活中忽略了一个失败）：由
   上方解绑。
 
@@ -156,15 +156,15 @@ type ReloadedObject = { readonly object: string } & (
   通过`(current) => old`的状态成员，就像每个对象和版本的提供者成员的派生
   （适应的绑定得到差异：每个对象和版本的最后一个适应的值`diffRevisions`，从不是每个对象的整个值
   commit;§13.11);方法调用通过
-  `checkArgs`：`{ kind: "method", args, result? }`运行处理程序并将结果映射回`result`;'{kind:
-  "call",args,call}'运行提供者的替换（L1构建了检查;7b调用它）。 已删除的成员国
+  `checkArgs`：`{ kind: "method", args, result? }`运行处理程序并将结果映射回`result`;`{ kind:
+  "call", args, call }`运行提供者的替换（L1构建了检查;7b调用它）。 已删除的成员国
   `"refuse"`和已删除的方法与`"refuse"`失败绑定或调用`contract_mismatch`。
 -**键控成员**按键映射（从6a结转），仅在`local`合约上。
 
 ## 8. 跨重新加载的作业
 
--**作业记录**保持他们的运行开始的版本的定义;新的尝试'自我。工作(Def),
-  impl)` at another version no longer throws (`ChordObject.jobRecords'today）：记录采用新的定义，并且
+-**作业记录**保持他们的运行开始的版本的定义;新的尝试`self.job(Def,
+  impl)` at another version no longer throws (`ChordObject.jobRecords`today）：记录采用新的定义，并且
   每次运行都会保留自己的版本。
 - 运行在旧版本上开始，但仍在通过纯交换完成其旧代码（其调用保持
   旧的实现）；`finish`在新代码上运行，结果的args和结果映射通过
@@ -231,7 +231,7 @@ type ReloadedObject = { readonly object: string } & (
    快速重新加载），重新启动，结束和主机的关闭（结束一次拒绝他们的呼叫者）。 （修复第1轮:
    寓言，作品F1。)
 4. 一个卡住的旧例程调用过去的切换报告`drain_timeout`;旧尝试的例程调用共享一个
-   栅栏令牌，在新例程启动时密封。
+   栅栏 token，在新例程启动时密封。
 5. 一个交换，其新工厂选择另一个变体发送其持有一个新的`bound`;之后一个持有的也是如此
    版本是较旧的（改编成员）。
 6. 本机重新启动：内存中运行结束`aborted { reason: "reload" }`并完成新代码；持久运行

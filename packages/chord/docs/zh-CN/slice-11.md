@@ -27,8 +27,8 @@ const web = webSurface(server, {
   一次（应用程序的API模块的种类，Chord，反应），内容散列（`/_chord/web/base.<hash>.js`），缓存
   永远（`Cache-Control: immutable`，只为这些路由复盖基线的`no-store`）；在基础时重建
   代码更改（服务器无论如何重新启动：在开始时构建）。
--**插件脚本：**每个web facet都作为一个注册自己的脚本（'chordFacet（"<plugin>"，"<digest>"）,
-  function(require,module,exports){...})`, P2), at `/_chord/web/plugin/<plugin>.<digest>。js'，不可变的；
+-**插件脚本：**每个web facet都作为一个注册自己的脚本（`chordFacet("<plugin>", "<digest>",
+  function (require, module, exports) { … })`, P2), at `/_chord/web/plugin/<plugin>.<digest>.js`，不可变的；
   当前集为一个组合文件`/_chord/web/plugins.<set-hash>.js`(P3)；构建的样式表和资源
   同样，在`publicPath`下。
 -**`WebScripts`**（表面服务的`remote`对象，params `{}`，任何可能加载应用程序的主体）：其状态
@@ -85,8 +85,8 @@ startPage<P>({
 ## 4b.外观和主题(决定"外观和主题",`docs/theming/`)
 
 - 该工具包船舶`Themes`（`defineRegistry<Theme, readonly Theme[]>`，在共享模块的工具包的应用程序重新导出）,
-  'Theme={id,name,mode:"dark"|"light",colors:{accent,bg,fg,静音,错误,警告,成功,...应用角色},
-  网络？，tui？ }`, and a `themes` preference per user (`{dark,light}`主题id)由套件的用户插件或
+  `Theme = { id, name, mode: "dark" | "light", colors: { accent, bg, fg, muted, error, warning, success, ...app roles },
+  web?, tui? }`, and a `themes` preference per user (`{ dark, light }`主题id)由套件的用户插件或
   单用户应用程序的本地对象。
 - Web：`startPage`watch`Themes`和`prefers-color-scheme`的首选项，并将活动主题写为CSS
   `:root`上的变量（`--accent`，。..，加上`web`额外），没有重新加载；基本包的样式表是应用程序的。

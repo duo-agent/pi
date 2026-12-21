@@ -11,11 +11,11 @@ p3将其称为"切片0"：Chord在重做第一个切片之前需要更改（`app
 "切片0首先改变Chord"）。 对`design.md`的更改在`slice-14-design.md`中。
 
 **首先阅读，全文：**`design.md`（全部），`admission/design.md`，`host-keyed/spec.md`，`slices.md`，根
-`AGENTS.md`部分"Chord v2代码样式";来源`'src/store/{query,expression,evaluate,sql,live-query,table,
-table-handle，table-changes，step，store，backend，host-data}。ts`, `src/文件/交易.ts`, `src/主机/{尝试,
-对象，依赖关系，停放，暂存，成员，引用，引用-源，路由，主机-数据，存在}。ts`,
-`src/remote/{hold,provider,remote-object,relay,path}.ts`,`src/node/workers/workers.ts`,'src/link/{消息,二进制,
-文}。ts`, `src/数据/故障。ts`, `src/contracts/{declare,schema,evolve}.ts`, `src/watch。ts`。
+`AGENTS.md`部分"Chord v2代码样式";来源`src/store/{query,expression,evaluate,sql,live-query,table,
+table-handle,table-changes,step,store,backend,host-data}.ts`, `src/documents/transaction.ts`, `src/host/{attempt,
+object,dependencies,parked,staging,members,reference,reference-source,route,host-data,presence}.ts`,
+`src/remote/{hold,provider,remote-object,relay,path}.ts`,`src/node/workers/workers.ts`,`src/link/{message,binary,
+text}.ts`, `src/data/failure.ts`, `src/contracts/{declare,schema,evolve}.ts`, `src/watch.ts`。
 
 **当**§10的每个测试通过时完成，`self.query`和p2自己的检查和套件的现有测试通过
 不变，并且验收列表（§9）的每个项目都作为其示例运行并满足其编号。 错过的项目
@@ -120,7 +120,7 @@ createWorkers(host, Session, { …, admit });        // passed through (src/node
   释放与最后。 在它的第一个允许保持之前是`loading`和**没有解决或转发**。 A
   `resolve`已经在运行另一个主体完成；尚未允许的主体的任何内容都不会被转发。
 -**它的`admit`只读应用程序的API拥有的合同。**路由是基本代码：它永远不会重新加载并保留
-  它是用它构建的合同令牌，所以一个插件自己的合同，如果没有`accepts`，就会失败。
+  它是用它构建的合同 token，所以一个插件自己的合同，如果没有`accepts`，就会失败。
   决定，直到重新启动。 一个插件服务于合同。 招生的参考资料作为主持人. 它可能不持有放在自己后面的类型
   路由（它会自行等待）：保持失败`invalid/cycle`。 投掷`admit`失败持有`broken`。
 -**`deny`：**校长的持有到该地址显示`failed { denied }`;中继释放他们上游和
@@ -150,13 +150,13 @@ createWorkers(host, Session, { …, admit });        // passed through (src/node
 
 `denied`是`failed`（`data/failure.ts`;两种编解码器）的新原因。 `PROTOCOL_VERSION`保持1直到p3
 船舶（设计§22）。 Getter立即拒绝它；被拒绝的保留留在共享表中；等待索引和
-退避忽略它。 快速更改需要在`remote/hold.ts`中每个确认绑定围栏：一个'{名称,
-直到}` per unacknowledged `bound`。
+退避忽略它。 快速更改需要在`remote/hold.ts`中每个确认绑定围栏：一个`{ names,
+until }` per unacknowledged `bound`。
 
 ### 2.5暂存和重新加载
 
 - 分期运行新的`admit`对记录`self`。 它用对象的电流排练新工厂
-  只有当新旧令牌的`admission`指纹相等时才值。 `evolve`将模式替换为
+  只有当新旧 token 的`admission`指纹相等时才值。 `evolve`将模式替换为
   `admission(schema)`。
 -**一个限制，接受：**一个没有排练的工厂（另一个指纹；一个被拒绝、停放或失败的对象
   重新加载）失去了登台的检查。 它的声明错误，其中`self.job`的拒绝，出现在其
@@ -237,7 +237,7 @@ await store.sessions.visible.page(args, n, ctx, { after });  // { items, next? }
   阅读留在索引中，旧工作的提交到达读者。 **只有在每次提交时才会离开索引
   在密封定居之前承认**（一个排水沟，使密封的一步仍在运行；那一步
   刷新它们，其结果是传出实例的最后一次发布，设计§21），并在后继者之前
-  准备表格。 一个读取成员然后保留它的最后一行，一个名为`more`的`more`现在停放在加载上
+  准备表格。 一个读取成员然后保留它的最后一行，调用`more`现在停放在加载上
   参考。 当继承者是活的时，每个读取都按成员和查询名称重新绑定到它的当前
   参数，因为引用移动，并给出一个框架：从它的最后一行的差异，包括任何其他所有者
   在间隙中承诺。
@@ -427,8 +427,8 @@ query(TeamRows).where((t) => eq(t.team, team)).join(SessionColumns, (t) => ({ id
   被渲染，因此规划器无法对其重新排序）。 合作伙伴的列可以比较，订购并交给
   `map`(`partnerReads`)。 匹配复盖集合的整个键；每个查询最多连接一次集合。
 - 在两者中，匹配的列具有相同的类型（主机列相同的类型）;其他任何东西都是`invalid/args`命名
-  列并列出集的键和索引。 编译形式`'{exists:[setName,[[setColumn,column],...],
-  WhereNode/null]}`; a partner's column is `setName:列'在条件，订单和游标。
+  列并列出集的键和索引。 编译形式`{ exists: [setName, [[setColumn, column], …],
+  WhereNode | null] }`; a partner's column is `setName:column`在条件，订单和游标。
   `updateWhere`，`deleteWhere`和交易中的条件都不需要。
 - 读取的任何表的提交都可以在所有者的步骤中重新运行它。 主机数据导入和删除重新运行每
   读取具有地址类型的主机列的表。
@@ -473,8 +473,8 @@ existsNode(SessionColumns, match, node)                  // in a builder: `exist
 | 路线入场 | 每个（委托人，地址）一个决定，持有 |
 
 -**索引规则。**命名的查询名称，在注释中，索引其顺序和条件的选择性部分运行
-  上。 查询扫描是否通过针对SQLite后端的计划测试和§9的数字来检查;'chord。查询。
-  rows'（返回到Chord的行）仅测量输出。
+  上。 查询扫描是否通过针对SQLite后端的计划测试和§9的数字来检查;`chord.query.
+  rows`（返回到Chord的行）仅测量输出。
 -**一列上的`inArray`与另一列上的订单一起走订单的索引。**测量：侧边栏的"工作,
   等待或失败，最后一次触摸"在2.3毫秒内读取10,000行；按状态排序，然后最后一次触摸，0.07毫秒。
   §8的命名查询有一个计划测试。
@@ -632,8 +632,8 @@ forPerson: ({ person, condition }) => query(Notes).where((n) => and(eq(n.person,
 	or(isNull(n.session), existsNode(SessionColumns, { id: n.session }, condition)))).orderBy((n) => n.at, "desc"),
 ```
 
-**会话移动到另一个应用程序：**会话插件更新行，然后调用"deleteHostData（地址，ctx,
-{plugin:oldApp})`. Between the two commits the club's lists already exclude it (`session。app="俱乐部"`）。
+**会话移动到另一个应用程序：**会话插件更新行，然后调用`deleteHostData(address, ctx,
+{ plugin: oldApp })`. Between the two commits the club's lists already exclude it (`session.app = "club"`）。
 
 ## 9. 验收：p3的普通屏幕
 

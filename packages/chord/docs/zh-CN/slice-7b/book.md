@@ -101,8 +101,8 @@ plugins/notes/
   一个React;`instanceof ChordError`和React钩子只能这样工作）。 捆绑器从不复制它们。
 -**`dependencies`**是插件自己的npm包（`marked`）：安装到插件的`node_modules`中
   `--ignore-scripts`并捆绑到导入它们的每个方面。 **决定**(业主,2026-10-29):由
-  默认值；在节点上，插件可以通过一个明确的列表将命名包保留在外部`"Chord"：{"外部":
-  ["更好-sqlite3"]}`. Server and worker facets then load them from the plugin's `node_modules` with `createRequire`,
+  默认值；在节点上，插件可以通过一个明确的列表将命名包保留在外部`"chord": { "external":
+  ["better-sqlite3"] }`. Server and worker facets then load them from the plugin's `node_modules` with `createRequire`,
   当pi1.0加载扩展依赖项时，本机插件包括在内；它们留在节点的模块缓存中，直到进程结束
   结束，因此新版本在重新启动后生效。 导入一个的浏览器或TUI方面无法构建。
 -**不需要`tsconfig.json`。**捆绑器剥离类型，不进行类型检查；JSX是用
@@ -205,8 +205,8 @@ await host.reload([{ name: "@pi/notes", facet }], ctx);    // or host.load the f
 
 **1. 通过web facet导入。**CSS，图像，wasm。 捆绑器将它们作为facet旁边的内容散列文件发出
 脚本，并且导入评估到他们的URL。 该应用程序在一个路径下提供捆绑包的文件;p2正是这样做的
-今天对于终端的wasm(`plugins/terminals/Terminal.tsx``'import ghosttyWasm from
-"../../供应商/ghostty/ghostty-vt。wasm？url"`, served under `/__p2_web`')。
+今天对于终端的wasm(`plugins/terminals/Terminal.tsx``import ghosttyWasm from
+"../../vendor/ghostty/ghostty-vt.wasm?url"`, served under `/__p2_web/`')。
 
 ```tsx
 import iconUrl from "./assets/icon.svg?url";
@@ -310,7 +310,7 @@ p2在`apps/p2/src/hosts`及其运行时中有大约10,700行主机代码：服�
 的重新加载控件。 几乎没有一个是p2特异性的。 建议：Chord将其作为可选组件，每个
 子路径一个应用程序只有在需要的时候才会导入，在Chord的内核中没有一个。
 
-# 会是什么样子
+## 会是什么样子
 
 ```ts
 // server.ts: a whole app with plugins, a web and a TUI surface
@@ -513,8 +513,8 @@ host.serve(NotesV2, factory, {
   老。
 
 今天`host.serve`用一个空的接受表（`host.ts`：`bindProvider(contract, {})`）绑定每个提供者；7b通过
-提供商的表。 小和**决定**在形状（Q10，`bindProvider`）;选项的地方是'主机。发球(类型,
-厂，{接受，流连})'。
+提供商的表。 小和**决定**在形状（Q10，`bindProvider`）;选项的地方是`host.serve(Type,
+factory, { accepts, linger })`。
 
 # 跨重新加载{#jobs lede="Runs belong to the object; their versions are mapped forward."}的作业
 

@@ -1059,8 +1059,8 @@ scripts.release();
 
 # 第二个用户{#user lede="A one-line login plugin, a client host of Ada's, and why a host must load before it asks."}
 
-Ada加入了一个名字。 该工具包作为一个方面发送一个短暂的登录（`POST /_chord/login { name }`以'{kind:
-"用户"，id，名称}`，不存储帐户）;API的服务器模块将其导出为应用程序的主体类型:
+Ada加入了一个名字。 该工具包作为一个方面发送一个短暂的登录（`POST /_chord/login { name }`以`{ kind:
+"user", id, name }`，不存储帐户）;API的服务器模块将其导出为应用程序的主体类型:
 
 <!-- quote: src/api/v1/server.ts -->
 ```ts
@@ -1264,8 +1264,8 @@ entfernt"，Ada也会读德语。 所以列表的状态携带一个**消息作�
 export const Notice = union([MessageSchema, nul()]);
 ```
 
-商店用`messages.message`编写它，根据英文目录键入，如`t`（'消息。消息（"清除",
-42)` does not compile), and each viewer renders it with `t。渲染`:
+商店用`messages.message`编写它，根据英文目录键入，如`t`（`messages.message("cleared",
+42)` does not compile), and each viewer renders it with `t.render`:
 
 <!-- quote: plugins/lists/worker.ts -->
 ```ts
@@ -1687,7 +1687,7 @@ principal和`get`，因此内部调用在其下是父项，并将其主机命名
 通过，因为它是：调用者仍然得到`invalid/args`。 这样小的支票不需要自己的跨度；
 查找，模型请求或文件读取。
 
-# 一个跨度是为了谁
+## 一个跨度是为了谁
 
 方法和调用跨度记录它们的对象：默认情况下`chord.principal`，主体的密钥（其规范
 JSON）。 一个应用程序可以通过一个钩子来记录其他属性，每个主机都需要（`principalAttributes`）：todo

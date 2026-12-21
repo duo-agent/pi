@@ -38,8 +38,8 @@ await host.close(ctx);                 // closes natives (reason "stop"); reject
   时刻它自己的`open`解决，直到它的`close`开始（所以稍后的开瓶器和排水期间的处理程序可以使用
   它）;在此之前它抛出`not_ready`，之后`released`。
 - `open(context)`接收一个上下文，其中止信号在尝试被放弃时触发（对象结束，
-  尝试超时）。 `close(value, reason, context)` with'reason:{kind:"end"}/{kind:"stop"}/{kind:
-  "重新加载"}` (`end`: last reference gone or a failed attempt; `stop`: `host。close`; `reload'从切片7使用）;
+  尝试超时）。 `close(value, reason, context)` with`reason: { kind: "end" } | { kind: "stop" } | { kind:
+  "reload" }` (`end`: last reference gone or a failed attempt; `stop`: `host.close`; `reload`从切片7使用）;
   关闭上下文的信号在本机的`closeTimeout`上触发，因此缓慢关闭可以停止它自己的工作。 `options.closeTimeout`
   复盖此本机的主机默认值。
 -**激活顺序：**工厂;单例文件水合;引用活;当地人打开**一个接一个在

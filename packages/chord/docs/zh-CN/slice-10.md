@@ -79,8 +79,8 @@ await server.close(ctx);
   `close`：**设计§23. 规范的早期文本（首先侦听的`httpServer`，`allowedHosts`，一个
   `authenticate`和一个`headers`选项，64KiB读取）被这些决定所取代。
 -**错误**(`onError`,`HttpError`):`route_failed { pattern, plugin, error }`,`wrap_failed { name, plugin, error }`,
-  `socket_failed { pattern, plugin, error }`，`response_failed { pattern, error }``'hook_failed{钩子，插件？,
-  错误}` (`authenticate`, `relay`, `links。选项`）。
+  `socket_failed { pattern, plugin, error }`，`response_failed { pattern, error }``hook_failed { hook, plugin?,
+  error }` (`authenticate`, `relay`, `links.options`）。
 - `ws`是可选的对等依赖项（D7），仅在此处导入。
 
 ## 3. `chord/workers`
@@ -135,8 +135,8 @@ await workerMain(async ({ address, start, parent, plugins, onClose }, ctx) => {
 -**A start**(`resolve(address)`):调用`start(address, ctx)`(abortable;a throw拒绝启动),检查
   组件未关闭，分叉`entry`（`serialization: "advanced"`，一个分离的进程组，stdout和stderr
   piped：stderr尾部保持，镜像到服务器的，当没有`onOutput`），使`ipcLink(child)`一次
-  （所以孩子的`hello`和早期持有排队，永远不会丢失），并发送开始消息'{地址，开始,
-  scripts,lock}` (`scripts`：worker类型的完整当前集，消息发送时读取）。 孩子需要
+  （所以孩子的`hello`和早期持有排队，永远不会丢失），并发送开始消息`{ address, start,
+  scripts, lock }` (`scripts`：worker类型的完整当前集，消息发送时读取）。 孩子需要
   锁（当一个老工人仍然持有它时，它通过连接到锁的套接字等待，然后再试一次
   连接关闭：无轮询），并在应用程序的主机在`parent`上设置其侦听器时发送`started`（`parent`为
   IPC链接的薄包装器，所以`connect`是信号：应用程序在任何慢速之前连接）。 `resolve`然后
@@ -154,8 +154,8 @@ await workerMain(async ({ address, start, parent, plugins, onClose }, ctx) => {
   被报告并且被保留的路由再次解析，一个新的工人；地址最后一分钟内的一秒钟
   恢复失败（`worker lost its link`），`ready`之前的恢复也是如此。 （由ERNDL-1786更改，决定"a running
   worker's own close of its link is a lost link":一个正在运行的worker's exit0nobody asked is such a lost link,
-  不是撞车。）失败地址的`resolve`立即拒绝该错误;它的持有者和新持有者看到'failed{
-  等待}` with it as cause (Q1) and stay on the address's path, nothing forks. `workers。重试(地址)`
+  不是撞车。）失败地址的`resolve`立即拒绝该错误;它的持有者和新持有者看到`failed {
+  waiting }` with it as cause (Q1) and stay on the address's path, nothing forks. `workers.retry(address)`
   （`RouteHandle.retry`）或滚动到达工人清除它（Q2，§4）。 空闲停止不是失败：下一次保持
   按需启动工人。
 -**Keep-alive**(D9,R3,Q5):孩子的空闲状态是`host.activity`的所有`references`,`jobs`和`lingering`
@@ -165,8 +165,8 @@ await workerMain(async ({ address, start, parent, plugins, onClose }, ctx) => {
   默认值;每秒检查一次），从未在`ready`之前。 停止（空闲，`stop`，`close`）：`shutdown`；子中止其
   `ctx`，以相反的顺序运行在`onClose`注册的关闭器并退出，在3秒后强制自己退出；
   服务器在5秒后杀死树.
--**`state`**（R5，决定"公共工人错误"）：每个地址键'{状态："开始|/"正在运行"|
-  "停止"，pid，startedAt}` or `{状态："失败"，错误：{消息，代码？，原因？ },at}`带有公共错误
+-**`state`**（R5，决定"公共工人错误"）：每个地址键`{ status: "starting" | "running" |
+  "stopping", pid, startedAt }` or `{ status: "failed", error: { message, code?, reason? }, at }`带有公共错误
   （一个固定的消息，或孩子的编辑`fatal`）;停止或从未启动时没有条目。 完整的错误和
   stderr尾只到`onError`(`worker_failed`);开始的每个应用程序挂钩(`start`,`principal`,`lock`,
   叉）在那个边界内。
@@ -188,11 +188,11 @@ await workerMain(async ({ address, start, parent, plugins, onClose }, ctx) => {
 -**控制消息**（链接的`Uint8Array`框架旁边的JSON；IPC链接跳过它们）：父到子`start`,
   `shutdown`,`reload { scripts }`;子到父`started`,`ready { idle }`,`idle { idle }`,`fatal { error }`,
   `reloaded { report } | { error }`。 一个`reload`每次为每个子级未完成：调用者中止的重新加载
-  保持孩子的插槽，直到它的`reloaded`或孩子的出口，下一个等待它。 错误交叉为'{
-  信息，代码？，原因？ }`.
+  保持孩子的插槽，直到它的`reloaded`或孩子的出口，下一个等待它。 错误交叉为`{
+  message, code?, reason? }`.
 -**错误**（`onError`，`WorkersError`，其中包括`BatchError`用于抛出的`state`监视侦听器）：`worker_failed { address, error, stderrTail? }`（私有）,
-  `authorize_failed { address, error }`(a投掷`authorize`:持有被拒绝`forbidden`),'worker_exited{
-  地址，代码，信号}`（仅用于没有人要求的退出：不是在停止或启动后组件失败）,
+  `authorize_failed { address, error }`(a投掷`authorize`:持有被拒绝`forbidden`),`worker_exited {
+  address, code, signal }`（仅用于没有人要求的退出：不是在停止或启动后组件失败）,
   `worker_link_lost { address, error }`（一个正在运行的工人丢失的链接从恢复）。
 
 ### 工人插件(D11)
@@ -204,8 +204,8 @@ await workerMain(async ({ address, start, parent, plugins, onClose }, ctx) => {
 与`load(host, { kind, core, scripts, modules }, ctx)`（`modules`：主机包的这个进程的模块对象）和`reload(host, scripts, ctx)`（一个完整的集合：删除=加载−
 运;相同的消化不变);`createPlugins`使用它，孩子的`plugins`是一个`WorkerPlugins`超过一个
 （`load(host, { kind, core })`加载开始消息的脚本；`reload`消息等待，直到`fn`返回）；`import`
-`chord/plugins/runtime`没有加载esbuild。 每种类型在`createPlugins({types:{<kind>:{
-platform,hostPackages}}})'(decision"Slice11's points",Types)。
+`chord/plugins/runtime`没有加载esbuild。 每种类型在`createPlugins({ kinds: { <kind>: {
+platform, hostPackages } } })`(decision"Slice11's points",Types)。
 
 ## 4. 跨服务器和工作程序的部署
 
@@ -217,8 +217,8 @@ const result = await plugins.rollout([plugins.step("server", server), workers.st
 //                                           { host: "session|S3", error }] }]
 ```
 
-`RolloutStep.reload(built, ctx)`返回'{hosts:readonly({host;report}/{host;stopped:true}/{host;error
-})[]}` (D12; 7c's in-process step returns a list of one, its `host` the name given to `step`). `workers.步骤(名称)`:
+`RolloutStep.reload(built, ctx)`返回`{ hosts: readonly ({ host; report } | { host; stopped: true } | { host; error
+})[] }` (D12; 7c's in-process step returns a list of one, its `host` the name given to `step`). `workers.step(name)`:
 
 1. 替换worker的当前集（`plugins.scripts(kind)`从`built`更新）;
 2. 清除在此推出之前记录的失败，并为具有持有者的地址调用`RouteHandle.retry`

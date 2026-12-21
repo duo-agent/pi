@@ -44,10 +44,10 @@ await host.root(async (ctx) => (await ctx.get(Notes, { session })).add(note, ctx
 
 ## 1. 登记处
 
--**令牌和提供者（D1，所有者，2026-10-27）：**令牌`defineRegistry<C, V>(name, { version })`是共享的，作为
+-**token 和提供者（D1，所有者，2026-10-27）：**token`defineRegistry<C, V>(name, { version })`是共享的，作为
   合约：它的名称（作为类型，`[a-z0-9@/._~-]`），贡献类型`C`，组合值类型`V`和
-  版本捆绑插件是建立在. 定义插件的方面为它提供了"主机"。发球(R,{
-  撰写，接受？ })'，因为它服务于对象类型（与提供程序的适配器，从不在共享令牌中，如
+  版本捆绑插件是建立在. 定义插件的方面为它提供了`host.serve(R, {
+  compose, accepts? })`，因为它服务于对象类型（与提供程序的适配器，从不在共享 token 中，如
   合同的`checkAccepts`）；主机上的第二个发球被拒绝；重新加载替换它（第7片）。
 
 -**贡献者**（R21）：方面（按插件名称）和主机生存期对象（`local`，空参数：按插件名称和
@@ -55,7 +55,7 @@ await host.root(async (ctx) => (await ctx.get(Notes, { session })).add(note, ctx
   或者这样一个对象的工厂（其他地方的类型错误;运行时的声明错误）。 一个方面的贡献是在
   加载插件时的表;一个对象从`live`直到它结束，失败或重新启动。
 -**表：**一个不可变的`{ contributor, plugin, value }`列表，按插件名称排序，然后键入（永不加载）
-  命令）；一个贡献带有它的令牌版本：一个较旧的令牌与声明的`accepts`一起被修改一次
+  命令）；一个贡献带有它的 token 版本：一个较旧的 token 与声明的`accepts`一起被修改一次
   构建表时，没有适配器或较新适配器的较旧表将被遗漏并报告(`HostError`
   `contribution_refused { registry, plugin, version }`)。
 -**贡献：**一个普通值，或一个Chord可观察（一个`writable`，一个派生，一个文档成员；另一个
@@ -68,12 +68,12 @@ await host.root(async (ctx) => (await ctx.get(Notes, { session })).add(note, ctx
   所有者的刷新（w4：从不由另一个所有者自己采用；提交步骤后的刷新是它运行的地方）。 第一个
   组成发生在发球处：一个`load`的facets设置发球和贡献，然后每个发球注册处
   在设置结束时在一个批处理中编写一次（一个空表也是如此），所以服务的注册表总是有
-  任何对象激活之前的值。 `report(conflict)`转到`onError`作为'registry_conflict{registry,message,
-  插件}`，每个冲突事件一次。
+  任何对象激活之前的值。 `report(conflict)`转到`onError`作为`registry_conflict { registry, message,
+  plugins }`，每个冲突事件一次。
 -**失败（所有者，2026-10-27）：**贡献永远不会失败注册表。 一个值得关注和失败的贡献
   被排除在表之外并报告（`contribution_failed { registry, plugin, error }`），该表在没有
-  它，一旦痊愈就回来了。 报告抛出（所有者的错误）的`compose`（'registry_failed{registry,
-  错误}`), the composed value's watches get a `failed` call, and `。值'保持最后一个好的组成（一个扩展
+  它，一旦痊愈就回来了。 报告抛出（所有者的错误）的`compose`（`registry_failed { registry,
+  error }`), the composed value's watches get a `failed` call, and `.value`保持最后一个好的组成（一个扩展
   点保持可用;他们保持自己的规则，`.value`（而失败）;下一个好的组成
   取代它。 在任何好的组合物`.value`引发错误之前。
 -**没有提供程序**（定义插件未加载）：注册表没有值;贡献在
@@ -88,7 +88,7 @@ await host.root(async (ctx) => (await ctx.get(Notes, { session })).add(note, ctx
   state member);方法和例程在使用时读取`.value`。 一旦对象处于活动状态，注册表的后续故障
   （一个投掷`compose`）对它没有任何改变：`.value`保留了最后一个好的构图。 对象外部代码:
   `await host.registry(R, ctx)`以同样的方式等待。
--**旧读者（s2，所有者，2026-10-27）：**一个读者，其捆绑令牌的版本比提供者的版本更早
+-**旧读者（s2，所有者，2026-10-27）：**一个读者，其捆绑 token 的版本比提供者的版本更早
   组合值映射回`accepts[old].value`（每个组合和版本计算一次，而这样的
   reader存在）；如果没有该映射，或者对于比提供程序更新的reader，其依赖关系将失败
   `contract_mismatch`(报道)。 `accepts: { [old]: { contribution?: (old) => current, value?: (current) => old } }`。
@@ -128,8 +128,8 @@ await host.root(async (ctx) => (await ctx.get(Notes, { session })).add(note, ctx
 
 ## 4. `host.root(fn, context, options?)`
 
-**签名和保证（D3，所有者，2026-10-27;设计§26＃25）：**`主机。root<T>(fn:(ctx:Ctx)=>Root<T>,
-上下文：上下文，选项？：{校长？:P}):Promise<T>`. `fn'获取像处理程序的调用上下文：主机的
+**签名和保证（D3，所有者，2026-10-27;设计§26＃25）：**`host.root<T>(fn: (ctx: Ctx) => Promise<T>,
+context: Context, options?: { principal?: P }): Promise<T>`. `fn`获取像处理程序的调用上下文：主机的
 主体（或`options.principal`，受信任的同主机调用者的选择，作为Agent经过身份验证的基本代码
 用户），这个主机的化身，`context`的遥测和中止信号链接，直到`fn`稳定
 (`withLinkedAbortSignal`)，和`ctx.get`。 当`fn`建立或`context`中止时，调用上下文被密封:
@@ -154,18 +154,18 @@ await host.root(async (ctx) => (await ctx.get(Notes, { session })).add(note, ctx
 -**Durable的视图从其他对象**（从6b结转）：打开Durable的对象将其Harness贡献给
   一个注册表（`HarnessRegistry`，p3的）;另一个对象在其工厂中声明它，并通过其值跟随视图:
 
-  ``'ts
-  constHarness=自我。registry(HarnessRegistry);//一个依赖：激活等待它
-  自我。retryOn(harness);//新的harness的贡献唤醒了失败的跟随者
-  const视图=自我。follow((observer,ctx)=>Harness。价值。observeConversation（id，observer，ctx））;
+  ```ts
+  const harness = self.registry(HarnessRegistry);          // a dependency: activation waits for it
+  self.retryOn(harness);                                   // the new harness's contribution wakes the failed follower
+  const view = self.follow((observer, ctx) => harness.value.observeConversation(id, observer, ctx));
   ```
 
   当该线束关闭时，Durable结束观察者`failed`（S1，此切片中的Durable变化：Session关闭
   结束（`failed`，`ended`仅在观察到的所有者结束时结束），因此跟随者失败`transient`及其重试
   跟随新的安全带。
 - 例子：Chord的`29-registries.ts`（一个有两个贡献插件的路由器注册表，一个报告的冲突，一个
-  `writable`贡献，一个缺失的提供者愈合）和`30-host-root.ts`;Durable的'test/examples`37-harness-
-  登记处。ts'（商店上的Durable线束，它来自注册表的扩展，它的视图后跟第二个对象）
+  `writable`贡献，一个缺失的提供者愈合）和`30-host-root.ts`;Durable的'test/examples`test/examples/37-harness-
+  registry.ts`（商店上的Durable线束，它来自注册表的扩展，它的视图后跟第二个对象）
   和Durable的树中的`registryReader`测试。 Durable的`subscribe`监听器然后在Chord的flush中运行:
   他们只唤醒Durable的调度程序（没有Chord调用；一个重入的会抛出`invalid/reentrant`），
   `registryReader`测试引脚。
@@ -183,7 +183,7 @@ atomically;staging composes nothing,decision d1of"Review round1");`accepts` of c
 
 ## 7. 测试及成本
 
-- 每个机制一个`describe`：令牌和提供者（两个服务拒绝，一个缺少一个治疗），贡献者
+- 每个机制一个`describe`：token 和提供者（两个服务拒绝，一个缺少一个治疗），贡献者
   （R21的类型和运行时拒绝，facet和对象生命周期，每个值一个），表（按插件顺序，版本
   改编的，拒绝的版本报告），`compose`（在刷新中，在一个改变了一个可观察的贡献的提交之后,
   报告的冲突，抛出作为失败调用及其治疗），读取（派生中的`self.registry`和`on`，`.value`在

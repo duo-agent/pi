@@ -35,7 +35,7 @@ colophon: 插件模型*建议·2026-10-31
    否则是无法到达的。
 3. **API版本在导入路径中。**`import { Session } from "@acme/app/v3"`：插件说明它是什么
    写入它导入它的位置;不可用的版本是一个构建错误。
-4. **Api按主机类型拆分。**共享模块保存每个主机可能使用的内容（合同、注册表令牌、主机
+4. **Api按主机类型拆分。**共享模块保存每个主机可能使用的内容（合同、注册表 token、主机
    种）;`/v3/web`和`/v3/tui`持有UI片段;一个worker从不加载React。
 5. **合同有自己的版本。**一个插件携带它所写的合同版本；提供者
    如果它接受该版本，则绑定它，否则插件会以明确的理由等待。
@@ -85,7 +85,7 @@ src/…                     internal: everything else
 
 每个API模块都是可能使用它的类型的主机包：`@acme/app/v3`用于每个类型，`@acme/app/v3/web`用于
 只有网络类型。 一个worker插件导入`@acme/app/v3/web`是一个构建错误，一个worker进程永远不会加载
-作出反应。 共享模块不包含UI库的运行时导入：需要React类型名称的注册表令牌
+作出反应。 共享模块不包含UI库的运行时导入：需要React类型名称的注册表 token
 它与`import type`，构建擦除。
 
 :::note | Proposed
@@ -117,7 +117,7 @@ import { remote, str } from "@earendil-works/chord/v2";
 
 # 合约及注册处{#contracts lede="Finer versions inside the API, and what crosses between plugins."}
 
-合同和注册表令牌在API中保留自己的版本，因为它们独立于API作为
+合同和注册表 token 在API中保留自己的版本，因为它们独立于API作为
 一个整体:
 
 -**一个对象类型**：消费者携带它为之编写的合同版本；提供者在该版本绑定它
@@ -126,7 +126,7 @@ import { remote, str } from "@earendil-works/chord/v2";
 -**一个注册表标记**：一个名称，一个版本和TypeScript类型的贡献和读取。 值在过程中
   无法指纹的东西（函数，组件）：当它们改变时碰撞版本是定义
   插件的规则，它的`accepts`适应旧的贡献。
--**注册表上的主机类型**（建议）：令牌命名为它提供服务的类型（`hosts: ["web"]`），类型化，因此是一个worker
+-**注册表上的主机类型**（建议）：token 命名为它提供服务的类型（`hosts: ["web"]`），类型化，因此是一个worker
   构成web注册表的方面是类型错误和加载错误，而不是静默无操作。
 
 合同文件在运行时只导入主机包（Chord，应用程序的API）；它提到的本机类型是仅类型的。
@@ -178,7 +178,7 @@ const http = createHttp(server, { listen: { port: 8788 }, links: { path: "/chord
 # 开放问题{.epilogue lede="What is proposed here and still to decide."}
 
 1. 按主机类型（`/v3`，`/v3/web`，`/v3/tui`）拆分的外部API。
-2. 注册表令牌上的主机类型，在加载时键入和检查。
+2. 注册表 token 上的主机类型，在加载时键入和检查。
 3. 单文件插件（`hello.worker.ts`，由文件命名）。
 4. 第三方应用程序插件的合同：仅通过API模块，或应用程序的npm包。
 5. 带有存根刻面的`testPlugin`。
