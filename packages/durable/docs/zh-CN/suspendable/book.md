@@ -7,9 +7,9 @@ stats:
   - 0 | 新的任务状态
   - 1 | 新的投递操作 signal()
   - 0 | SQLite schema 更改
-  - 4 | 停泊工作唤醒的原因：time、expired、signal、tasks
+  - 4 | 挂起工作唤醒的原因：time、expired、signal、tasks
 note: |
-  待评审草稿，尚未构建。紧随同目录的 `spec.md`（引用为 §n），它记录所有者 2026-11-09 的决定、gpt-6-astra、gpt-6.1-sol 和 claude-opus-5-5 的评审，并扩展
+  待评审草稿，尚未构建。紧随同目录的 `spec.md`（引用为 §n），它记录拥有者 2026-11-09 的决定、gpt-6-astra、gpt-6.1-sol 和 claude-opus-5-5 的评审，并扩展
   `packages/durable/docs/spec.md`（引用为 spec §n）。Schema 使用 `@earendil-works/pi-schema`。插件如何将钩子组合成策略（批准、配额、顺序）是宿主的设计，不是 Durable 的；最后一章说明这条界线在哪里。
 colophon: 等待世界 · 第五版 · 2026-11-09 · 基于 suspendable/spec.md 和 pi-durable spec.md
 ---
@@ -20,28 +20,28 @@ Ana 让团队的智能体修复一个不稳定的测试并验证它。智能体�
 
 Ana 团队想要的很简单。构建运行时，什么都不应运行：没有为二十分钟保持打开的进程，除了截止时间外没有警报。webhook 到达时，调用从离开处继续，模型得到结果。如果进程在此期间死亡，等待不会丢失，构建不会启动两次。
 
-pi-durable 今天做不到。工具是一个内存函数，因此 `run_ci` 获取 webhook 的唯一方式是在该函数内 await 它。本书说明为什么失败，然后一次一个概念构建解决方案：信号、等待信号的 sleep、停泊的工具、等待子任务、等待子智能体，以及工具运行前的门。
+pi-durable 今天做不到。工具是一个内存函数，因此 `run_ci` 获取 webhook 的唯一方式是在该函数内 await 它。本书说明为什么失败，然后一次一个概念构建解决方案：信号、等待信号的 sleep、挂起的工具、等待子任务、等待子智能体，以及工具运行前的门。
 
 ## 需要知道的八件事
 
 :::findings
 1. **没有新任务状态。** `sleeping` 任务可以等待时间、信号或两者。`waiting` 任务可以在其任务中第一个完成时唤醒，而不是全部。
-2. **信号是投递给活跃任务的有类型值。** `harness.signal(taskId, token, key, value)` 将其存储在任务上，对照令牌的 schema 检查；键的第一个值胜出。
+2. **信号是投递给活跃任务的有类型值。** `harness.signal(taskId, token, key, value)` 将其存储在任务上，对照 token 的 schema 检查；键的第一个值胜出。
 3. **提前信号被保留。** 任务睡眠前到达的值被存储，sleep 立即唤醒。
-4. **停泊代码被告知为什么唤醒。** 任务读取 `task.state.wake`，工具读取 `api.wake`：time、expired、信号或 tasks。
-5. **工具通过返回而不是结果来停泊。** `execute()` 返回 `{ sleep }` 或 `{ wait }`；唤醒时它以 `api.wake` 和 `api.checkpoint` 再次运行。
+4. **挂起代码被告知为什么唤醒。** 任务读取 `task.state.wake`，工具读取 `api.wake`：time、expired、信号或 tasks。
+5. **工具通过返回而不是结果来挂起。** `execute()` 返回 `{ sleep }` 或 `{ wait }`；唤醒时它以 `api.wake` 和 `api.checkpoint` 再次运行。
 6. **唤醒先提交 intent。** 被唤醒的工具调用在其代码运行前记录 wake，因此重放不安全的工具从不运行两次。
 7. **门是睡眠的 `beforeTool` 钩子。** intent 之前的每次唤醒重跑整个调用阶段，因此每个门都被再次询问。
-8. **中止立即结束停泊，** 宿主根据 `wake()` 而非任务图决定活性。
+8. **中止立即结束挂起，** 宿主根据 `wake()` 而非任务图决定活性。
 :::
 
 ## 全书使用的术语
 
-**任务**是带每步**检查点**的持久状态机（spec §5.1）；**调用**是其代码在内存中的一次运行；**阶段**是一个命名步骤。任务在提交 `waiting`（直到其他任务结束）或 `sleeping`（直到时间或信号）且其调用结束时**停泊**。**信号**是从外部投递的 JSON 值，位于命名一次等待的**键**下；其**令牌**给出名称、版本和 schema。**唤醒**说明停泊工作为何再次运行。**Intent** 是在工具代码运行前记录工具调用的提交。**门**是可能停止或延迟调用的 `beforeTool` 钩子。**Memo** 是存储在活跃任务上的小型先写者胜出值。
+**任务**是带每步**检查点**的持久状态机（spec §5.1）；**调用**是其代码在内存中的一次运行；**阶段**是一个命名步骤。任务在提交 `waiting`（直到其他任务结束）或 `sleeping`（直到时间或信号）且其调用结束时**挂起**。**信号**是从外部投递的 JSON 值，位于命名一次等待的**键**下；其**token**给出名称、版本和 schema。**唤醒**说明挂起工作为何再次运行。**Intent** 是在工具代码运行前记录工具调用的提交。**门**是可能停止或延迟调用的 `beforeTool` 钩子。**Memo** 是存储在活跃任务上的小型先写者胜出值。
 
 # 为什么今天会失败 {#today lede="持久任务现在能等待什么，以及等待 webhook 的工具会发生什么。"}
 
-今天持久任务可以以两种方式停泊。它可以等待其他任务，也可以睡到某个时间：
+今天持久任务可以以两种方式挂起。它可以等待其他任务，也可以睡到某个时间：
 
 ```ts
 type TaskState<S, R> =
@@ -53,9 +53,9 @@ type TaskState<S, R> =
   | { readonly status: "terminal"; readonly outcome: TaskOutcome<R> };
 ```
 
-停泊任务不持有调用。其状态在记录中，调度器在任务结束或时间到达时从存储的检查点启动新调用。这就是等待廉价的原因：`harness.wake()` 报告 `{ active: false, at: until }`，Durable Object 将警报设为 `until` 并休眠。
+挂起任务不持有调用。其状态在记录中，调度器在任务结束或时间到达时从存储的检查点启动新调用。这就是等待廉价的原因：`harness.wake()` 报告 `{ active: false, at: until }`，Durable Object 将警报设为 `until` 并休眠。
 
-两种状态都不适合 webhook：Session 内没有东西结束，也没有已知时间。而且工具根本无法停泊。其整个生命是一个函数：
+两种状态都不适合 webhook：Session 内没有东西结束，也没有已知时间。而且工具根本无法挂起。其整个生命是一个函数：
 
 ```ts
 type ToolRegistration<TParameters extends object = object, TDetails extends JsonValue = JsonValue> = Tool<TParameters> & {
@@ -87,15 +87,15 @@ const runCi = defineTool({
 ```
 
 :::sequence animate | 今天的 run_ci。调用在整个构建期间被持有；崩溃丢失等待。
-actor tool "run_ci" "tool task, running"
+actor tool "run_ci" "工具任务，运行中"
 actor harness "Harness" accent
-actor ci "CI service" muted
-tool -> ci: trigger(ref) -> build 7
-note tool..ci: execute() awaits the webhook; wake().active = true; the object cannot hibernate
-divider "the process is evicted after 8 minutes"
-harness -> tool: recovery: replay-safe, execute() again
-tool -> ci: trigger(ref) -> build 8, a second build
-ci -> harness: webhook for build 7: nobody listens
+actor ci "CI 服务" muted
+tool -> ci: trigger(ref) -> 构建 7
+note tool..ci: execute() 等待 webhook；wake().active = true；对象无法休眠
+divider "进程在 8 分钟后被驱逐"
+harness -> tool: 恢复：重放安全，再次执行 execute()
+tool -> ci: trigger(ref) -> 构建 8（第二个构建）
+ci -> harness: 构建 7 的 webhook：无人监听
 :::
 
 三件事出错。Session 保持活跃二十分钟，因此进程无法休眠。崩溃丢失等待：重放安全的工具启动第二个构建，重放不安全的向模型返回 `interrupted`。webhook 需要内存中的东西接收它，而这正是休眠进程没有的。
@@ -104,7 +104,7 @@ ci -> harness: webhook for build 7: nobody listens
 
 # 信号 {#signals lede="投递给活跃任务的有类型值，无论何时到达都存储在其记录上。"}
 
-缺失的一环是外部世界将值交给未运行任务的方式。该值是**信号**。信号有**令牌**来命名它、版本化它并给出 schema，就像文档种类：
+缺失的一环是外部世界将值交给未运行任务的方式。该值是**信号**。信号有**token**来命名它、版本化它并给出 schema，就像文档种类：
 
 ```ts
 function defineSignal<S extends object>(definition: {
@@ -156,7 +156,7 @@ interface Tx {
 |---|---|
 | 没有该任务 | `not_found` |
 | 任务为终端、持有其结果，或被标记中止 | `closed` |
-| 值不匹配令牌 schema | `invalid` |
+| 值不匹配 token schema | `invalid` |
 | 键已持有值 | `duplicate`；保留第一个值 |
 | 键已过期（第 IV 章） | `closed` |
 | 其他 | 存储：`delivered` |
@@ -165,21 +165,21 @@ interface Tx {
 
 ## 提前信号被保留
 
-只要任务活跃，无论其状态如何，值都存储在任务上。这在破坏大多数设计的情况中很重要：webhook 可能在任务停泊前到达。
+只要任务活跃，无论其状态如何，值都存储在任务上。这在破坏大多数设计的情况中很重要：webhook 可能在任务挂起前到达。
 
 :::sequence animate | 提前的 webhook。工具仍在运行时值被存储；其 sleep 立即唤醒。
-actor tool "run_ci" "tool task, running"
-actor harness "Harness" "the line" accent
-actor ci "CI service" muted
-tool -> ci: trigger build for task 41
+actor tool "run_ci" "工具任务，运行中"
+actor harness "Harness" "变更线" accent
+actor ci "CI 服务" muted
+tool -> ci: 为任务 41 触发构建
 ci -> harness: signal(41, CiResult, "done", { passed })
-harness => harness: commit: value stored (task still running)
+harness => harness: 提交：值已存储（任务仍在运行）
 tool -> harness: return { sleep: { signals: [CiResult.key("done")] } }
-harness => harness: commit: sleeping on "done"
-harness -> tool: the key holds a value: wake at once
+harness => harness: 提交：在 "done" 上睡眠
+harness -> tool: 该键持有值：立即唤醒
 :::
 
-存储位置：任务的 memos，在 Harness 保留的前缀下（`pi.signal.app.ci-result/done`）。Memos 已经恰好存活所需时长（spec §5.2）：通过检查点、重启、交接和迁移，任务结束时消失。代码从不直接读取该 memo。
+存储位置：任务的 memos，在 Harness 预留的前缀下（`pi.signal.app.ci-result/done`）。Memos 已经恰好存活所需时长（spec §5.2）：通过检查点、重启、交接和迁移，任务结束时消失。代码从不直接读取该 memo。
 
 ## 大小
 
@@ -203,7 +203,7 @@ sleep 需要 `until`、非空 `signals` 或两者。两者都有时，以先到�
 
 ## 为什么唤醒
 
-被唤醒阶段需要知道是信号到达还是截止时间已过。唤醒任务的保留提交将其写入运行状态：
+被唤醒阶段需要知道是信号到达还是截止时间已过。唤醒任务的预留提交将其写入运行状态：
 
 ```ts
 type WakeReason =
@@ -213,9 +213,9 @@ type WakeReason =
   | { readonly reason: "tasks"; readonly ended: readonly TaskId[] }; // chapter VI
 ```
 
-wake 保留在任务上直到它提交不同检查点、停泊或结束。重启、关闭或交接将任务放回 `pending` 并带其 wake，因此崩溃后再次运行的阶段读取相同的 wake。
+wake 保留在任务上直到它提交不同检查点、挂起或结束。重启、关闭或交接将任务放回 `pending` 并带其 wake，因此崩溃后再次运行的阶段读取相同的 wake。
 
-wake 命名键，而不是其值。值用一个方法读取，由令牌类型化并在需要时从旧版本迁移。它读取调度器保存在内存中的活跃任务记录，因此不消耗存储访问：
+wake 命名键，而不是其值。值用一个方法读取，由 token 类型化并在需要时从旧版本迁移。它读取调度器保存在内存中的活跃任务记录，因此不消耗存储访问：
 
 ```ts
 type SignalState<T> = { readonly value: T } | { readonly expired: true };
@@ -268,7 +268,7 @@ const AskPerson = defineTask<{ question: string }, { phase: "ask" } | { phase: "
 
 ## 一个键服务一次等待
 
-值保持可读直到任务结束。如果阶段再次睡在刚唤醒它的键上，它会立即唤醒，再次，永远；每次唤醒都算进度，因此重启上限永远无法阻止它。所以在键上唤醒任务的保留将该键标记为**已消费**，在已消费或已过期键上的 sleep 被拒绝：对任务提交抛出异常，工具调用以 `invalid_park` 错误结束。在任何 wake 使用之前提前到达的键值不是已消费，sleep 立即唤醒。对同一种信号的第二次等待使用新键：
+值保持可读直到任务结束。如果阶段再次睡在刚唤醒它的键上，它会立即唤醒，再次，永远；每次唤醒都算进度，因此重启上限永远无法阻止它。所以在键上唤醒任务的预留将该键标记为**已消费**，在已消费或已过期键上的 sleep 被拒绝：对任务提交抛出异常，工具调用以 `invalid_park` 错误结束。在任何 wake 使用之前提前到达的键值不是已消费，sleep 立即唤醒。对同一种信号的第二次等待使用新键：
 
 ```ts
 CiResult.key("ci-1"); // the first build of this call
@@ -281,13 +281,13 @@ CiResult.key("ci-2"); // a second build in the same call
 
 `readSignal()` 不依赖唤醒：无论什么唤醒了任务或没有，它都读取键。`HookApi` 和 `ToolExecutionApi` 获得相同方法，因此钩子和工具可以读取键而不睡在它上面。门（第 VIII 章）正需要这个：在另一个门的唤醒后再次询问的门仍能找到自己的答案。
 
-## 停泊工作何时计为活跃
+## 挂起工作何时计为活跃
 
-`harness.wake()` 为 `active` 增加两种情况：符合条件的睡眠任务（列出的键持有未使用的值，或其 `until` 已过），以及带终端成员的 `"any"` 等待任务。`at` 仍是最早的 `until`。仅等待信号的 sleep 两者都不计，因此工作全部停泊在信号上的 Session 没有警报，可以休眠数天。
+`harness.wake()` 为 `active` 增加两种情况：符合条件的睡眠任务（列出的键持有未使用的值，或其 `until` 已过），以及带终端成员的 `"any"` 等待任务。`at` 仍是最早的 `until`。仅等待信号的 sleep 两者都不计，因此工作全部挂起在信号上的 Session 没有警报，可以休眠数天。
 
-# 停泊的工具 {#tools lede="工具返回停泊而不是结果，并在唤醒时再次运行。"}
+# 挂起的工具 {#tools lede="工具返回挂起而不是结果，并在唤醒时再次运行。"}
 
-工具不能提交状态；其任务可以。因此工具通过返回它想要的而不是结果来停泊，工具任务提交它：
+工具不能提交状态；其任务可以。因此工具通过返回它想要的而不是结果来挂起，工具任务提交它：
 
 ```ts
 type ToolPark<C extends JsonValue = JsonValue> =
@@ -314,9 +314,9 @@ function defineTool<TParameters extends object, TDetails extends JsonValue = Jso
 ): ToolRegistration<TParameters, TDetails, C>;
 ```
 
-用词是任务的：`sleep` 和 `wait` 对应停泊状态，`checkpoint` 是工具保留的内容，`wake` 是它运行的原因。调用唤醒时，相同的 `execute()` 以相同参数和设置的 `api.wake` 再次运行。
+用词是任务的：`sleep` 和 `wait` 对应挂起状态，`checkpoint` 是工具保留的内容，`wake` 是它运行的原因。调用唤醒时，相同的 `execute()` 以相同参数和设置的 `api.wake` 再次运行。
 
-## run_ci，已停泊
+## run_ci，已挂起
 
 ```ts
 import { obj, oneOf, str } from "@earendil-works/pi-schema";
@@ -376,62 +376,62 @@ type ToolTaskCheckpoint =
   | { phase: "parked"; arguments: JsonObject; replay: "safe" | "unsafe"; checkpoint?: JsonValue }; // sleeping or waiting
 ```
 
-:::flow wide animate | 工具任务的阶段。新增项为强调色：停泊提交 `parked`；其处理器在代码再次运行前提交 intent。
-row "Today" muted
-box call "call" "resolve, validate, beforeTool"
-box exec "execute" "intent committed; execute() runs"
-box result "result commit" "afterTool, entry, slot done"
-row "New" accent
+:::flow wide animate | 工具任务的阶段。新增项为强调色：挂起提交 `parked`；其处理器在代码再次运行前提交 intent。
+row "今天" muted
+box call "call" "解析、校验、beforeTool"
+box exec "execute" "intent 已提交；execute() 运行"
+box result "结果提交" "afterTool、条目、槽位完成"
+row "新增" accent
 gap
-box park "parked" "sleeping or waiting" accent
-box wake "parked handler" "resolve, commit intent with the wake" accent
+box park "parked" "sleeping 或 waiting" accent
+box wake "parked 处理器" "解析、带 wake 提交 intent" accent
 arrow call -> exec "intent"
-arrow exec -> result "a result"
-arrow exec -> park "a park"
-arrow park -> wake "signal, time, tasks"
-arrow wake -> exec "execute() again"
+arrow exec -> result "结果"
+arrow exec -> park "挂起"
+arrow park -> wake "信号、时间、任务"
+arrow wake -> exec "再次 execute()"
 :::
 
 唤醒经过 `parked` 阶段自己的处理器，而不是直接进入 `execute`，因为 `execute` 是只有恢复才能到达的阶段。处理器解析工具（期间被移除的工具结算 `tool_unavailable` 且任务失败，因此调用拥有的工作被中止），提交带 wake 的 `execute`，然后在同一处理器中调用 `execute()`。该 intent 提交是保持重放诚实的原因：关闭将运行中的任务写回 `pending` 而不计重启，因此没有它，首次唤醒与关闭后的重跑看起来相同。有了它，恢复找到 `execute` 并应用今天的规则：当存储和当前策略都说 `safe` 时重跑，否则 `interrupted`。wake 随之存储，因此重跑看到相同的 wake。
 
-:::sequence animate | 二十分钟后 webhook 到达。在停泊与唤醒之间什么也不运行。
-actor gen "generation" "waiting on its tools" muted
-actor tool "run_ci" "tool task"
+:::sequence animate | 二十分钟后 webhook 到达。在挂起与唤醒之间什么也不运行。
+actor gen "生成" "等待其工具" muted
+actor tool "run_ci" "工具任务"
 actor harness "Harness" accent
-actor host "host route" blue
-actor ci "CI service" muted
+actor host "宿主路由" blue
+actor ci "CI 服务" muted
 tool -> harness: return { sleep: ... }
-harness => harness: commit: checkpoint parked, sleeping on "done", until +2h
-note gen..ci: no invocation; wake().at = the deadline; the object hibernates
-ci -> host: POST webhook (signed)
-host -> harness: arm recovery wakeup; signal(41, CiResult, "done", body)
-harness => harness: commit: value stored
-harness => harness: reserve: running at parked, wake = signal
-harness => harness: parked handler: commit intent (execute, wake)
-harness -> tool: execute(args) with api.wake
-tool -> harness: result
-harness => harness: commit: result entry, slot done
-harness -> gen: all tools terminal: next request
+harness => harness: 提交：检查点 parked，在 "done" 上睡眠，until +2h
+note gen..ci: 无调用；wake().at = 截止时间；对象休眠
+ci -> host: POST webhook（已签名）
+host -> harness: 设置恢复唤醒；signal(41, CiResult, "done", body)
+harness => harness: 提交：值已存储
+harness => harness: 预留：在 parked 以 running 运行，wake = signal
+harness => harness: parked 处理器：提交 intent (execute, wake)
+harness -> tool: 带 api.wake 执行 execute(args)
+tool -> harness: 结果
+harness => harness: 提交：结果条目，槽位完成
+harness -> gen: 所有工具终端：下一次请求
 :::
 
 ## 清理
 
 `cancel` 覆盖调用的外部工作可能活跃而工具代码不运行的情况：
 
-- 调用在停泊时被中止；
+- 调用在挂起时被中止；
 - 唤醒运行被中止，包括在进入 `execute()` 之前（检查点为带 wake 的 `execute`）；
 - 重放不安全工具的唤醒运行被崩溃或关闭截断，恢复将其结算为 `interrupted`（重放安全的只是再次运行）；
-- `execute()` 返回了停泊但调用在停泊存储前被标记中止；此 `cancel` 获得中止不取消的上下文。
+- `execute()` 返回了挂起但调用在挂起存储前被标记中止；此 `cancel` 获得中止不取消的上下文。
 
-它不在首次运行停泊前被截断时运行：该运行的工作只能通过工具自己的幂等键找到，这就是 `run_ci` 在调用 CI 前 memo 化 `runId` 的原因。`execute()` 运行时，中止通过其上下文到达工具，工具自行清理；`cancel` 随后仍可能运行，因此必须幂等。
+它不在首次运行挂起前被截断时运行：该运行的工作只能通过工具自己的幂等键找到，这就是 `run_ci` 在调用 CI 前 memo 化 `runId` 的原因。`execute()` 运行时，中止通过其上下文到达工具，工具自行清理；`cancel` 随后仍可能运行，因此必须幂等。
 
 ## 输出与计时
 
-每次运行以空输出开始；details 和 diagnostics 在调用的槽位中结转。工具结果上的 `durationMs` 变为从任务开始到结果的跨度，对每个结果都是如此：包括门等待、停泊和重跑。今天它只测量最后一次 `execute()` 尝试；`startedAt` 存在之前的记录保留该行为。
+每次运行以空输出开始；details 和 diagnostics 在调用的槽位中结转。工具结果上的 `durationMs` 变为从任务开始到结果的跨度，对每个结果都是如此：包括门等待、挂起和重跑。今天它只测量最后一次 `execute()` 尝试；`startedAt` 存在之前的记录保留该行为。
 
-# 等待子任务 {#children lede="工具启动嵌套调用而不在内存中等待它们，并停泊直到其中一个结束。"}
+# 等待子任务 {#children lede="工具启动嵌套调用而不在内存中等待它们，并挂起直到其中一个结束。"}
 
-今天调用其他工具的工具会 await `executeTool()`，它在嵌套调用持续期间持有其调用。有了停泊，它可以启动调用、获得句柄，并停泊直到调用结束：
+今天调用其他工具的工具会 await `executeTool()`，它在嵌套调用持续期间持有其调用。有了挂起，它可以启动调用、获得句柄，并挂起直到调用结束：
 
 ```ts
 interface ToolExecutionApi {
@@ -482,9 +482,9 @@ const researchBoth = defineTool<typeof ResearchParameters, JsonValue, { done: Ta
 });
 ```
 
-两条规则保持子任务存活。停泊不是 settle：工具任务停泊时不中止活跃嵌套调用，而调用 settle 时会。重放不安全工具的子任务通常在下次重启时被放弃，因为其调用方不再运行，但在调用方停泊时被保留：规则看调用方的检查点 `call` 或 `parked`，因此调用方在其唤醒与 intent 之间崩溃时也成立。
+两条规则保持子任务存活。挂起不是 settle：工具任务挂起时不中止活跃嵌套调用，而调用 settle 时会。重放不安全工具的子任务通常在下次重启时被放弃，因为其调用方不再运行，但在调用方挂起时被保留：规则看调用方的检查点 `call` 或 `parked`，因此调用方在其唤醒与 intent 之间崩溃时也成立。
 
-# 等待子智能体 {#subagent lede="子智能体工具停泊直到子智能体的回答结算。"}
+# 等待子智能体 {#subagent lede="子智能体工具挂起直到子智能体的回答结算。"}
 
 子智能体工具创建对话、提交任务并等待回答。子智能体的工作作为该对话拥有的生成任务运行，而不是工具的子任务，因此 `wait.on` 无法命名它们。工具能命名的是提交记录。提交记录可以请求在其结算时发送信号：
 
@@ -540,7 +540,7 @@ export const Subagent = defineExtension({
 });
 ```
 
-子智能体工作时，Session 本来就活跃。一旦子智能体也停泊（询问人或等待 CI），Session 中每个任务都停泊，进程可以休眠。在工具停泊前回答的子智能体是提前信号，工具立即唤醒。
+子智能体工作时，Session 本来就活跃。一旦子智能体也挂起（询问人或等待 CI），Session 中每个任务都挂起，进程可以休眠。在工具挂起前回答的子智能体是提前信号，工具立即唤醒。
 
 # 工具运行前的门 {#gates lede="让调用等待批准、时间窗口或配额的 beforeTool 钩子。"}
 
@@ -566,7 +566,7 @@ interface HookApi {
 }
 ```
 
-链与今天相同：按扩展顺序替换参数，第一个 `block` 或 `sleep` 停止它。`sleep` 将工具任务停泊在其 `call` 检查点。intent 之前的每次唤醒，整个 `call` 阶段从头再次运行：解析、校验、按顺序的每个 `beforeTool`、再次校验。等待过的门用 `readSignal()` 读取其键（值、过期或尚无内容），并通过、阻止或在新键上睡眠。仅当整轮以没有 block 或 sleep 结束时调用才运行；intent 提交后，`beforeTool` 永不再运行。
+链与今天相同：按扩展顺序替换参数，第一个 `block` 或 `sleep` 停止它。`sleep` 将工具任务挂起在其 `call` 检查点。intent 之前的每次唤醒，整个 `call` 阶段从头再次运行：解析、校验、按顺序的每个 `beforeTool`、再次校验。等待过的门用 `readSignal()` 读取其键（值、过期或尚无内容），并通过、阻止或在新键上睡眠。仅当整轮以没有 block 或 sleep 结束时调用才运行；intent 提交后，`beforeTool` 永不再运行。
 
 ```ts
 import { bool, obj } from "@earendil-works/pi-schema";
@@ -614,15 +614,15 @@ export const Approvals = defineExtension({
 
 ## 移除和添加门
 
-调用阶段重跑，因此每当停泊调用下注册表可能已更改时，当前安装的门决定：注册表发布唤醒每个停泊在 `call` 的调用；在其阶段开始以来注册表已更改时提交的 `beforeTool` sleep 立即被唤醒；打开后的第一轮唤醒停泊在 `call` 的调用。最后一个是重启在工作停泊时运行的唯一事情。当 sleep 的截止时间已过时，此类唤醒走截止时间路径，因此键如预期过期；且因为每轮都重跑门，门像 `Approvals` 那样在 memo 中固定其截止时间一次。已提交 intent 的调用不受影响。
+调用阶段重跑，因此每当挂起调用下注册表可能已更改时，当前安装的门决定：注册表发布唤醒每个挂起在 `call` 的调用；在其阶段开始以来注册表已更改时提交的 `beforeTool` sleep 立即被唤醒；打开后的第一轮唤醒挂起在 `call` 的调用。最后一个是重启在工作挂起时运行的唯一事情。当 sleep 的截止时间已过时，此类唤醒走截止时间路径，因此键如预期过期；且因为每轮都重跑门，门像 `Approvals` 那样在 memo 中固定其截止时间一次。已提交 intent 的调用不受影响。
 
 ## 钩子不提交
 
 钩子没有 `commit`。钩子回答；提问的任务在自己的提交中使决定持久。写入其他地方的钩子（插件自己的存储或服务）执行外部效果：它与任务提交不原子，并在每轮重跑，因此通过从任务派生的键幂等。它保留的任何东西从调用结果中释放：`afterTool` 在工具任务写入的每个结果上运行，包括被阻止和中止的，但超过重启上限以及调度器出错或孤立的工具任务除外，那里由插件对照任务图对账。
 
-# 启动任务的钩子 {#hooktasks lede="afterTools 和 onYield 可以返回生成等待的任务，而不是自己停泊。"}
+# 启动任务的钩子 {#hooktasks lede="afterTools 和 onYield 可以返回生成等待的任务，而不是自己挂起。"}
 
-上一章的门停泊工具调用，这是安全的，原因只有一个：`beforeTool` 在工具任务的 `call` 阶段、intent 之前运行，且整个阶段在每次唤醒时重跑。生成的钩子位于其阶段中间：`onYield` 在接收回答与分类之间运行，`afterTools` 在轮次与下一个请求之间。在那里停泊意味着在阶段中途恢复生成，或重跑模型请求，本设计避免这一点。因此这些钩子从不停泊生成。需要等待的钩子改为返回任务，生成作为其子任务等待它们，如同对 `afterRun` 已经做的那样（spec §8.3）：
+上一章的门挂起工具调用，这是安全的，原因只有一个：`beforeTool` 在工具任务的 `call` 阶段、intent 之前运行，且整个阶段在每次唤醒时重跑。生成的钩子位于其阶段中间：`onYield` 在接收回答与分类之间运行，`afterTools` 在轮次与下一个请求之间。在那里挂起意味着在阶段中途恢复生成，或重跑模型请求，本设计避免这一点。因此这些钩子从不挂起生成。需要等待的钩子改为返回任务，生成作为其子任务等待它们，如同对 `afterRun` 已经做的那样（spec §8.3）：
 
 ```ts
 interface GenerationHooks {
@@ -667,54 +667,54 @@ export const Reviewer = defineExtension({
 
 无论哪种任务都可以自身睡在信号上，例如 `AskPerson`；生成只是等待其子任务结束。
 
-`onYield` 任务和 `afterRun` 任务是运行的两个不同时刻。`onYield` 任务在运行的输入仍开放时决定回答是否成立：等待运行的任何人（父级的子智能体工具、聊天桥接）只得到通过它们的回答，其中一个可以 send the agent back to work。`afterRun` 任务对已成立的回答采取行动，在输入结算后：将回答投递到聊天、通知、子智能体向其父级的报告。`afterRun` 中的评审会太晚，因为调用方已经有回答。
+`onYield` 任务和 `afterRun` 任务是运行的两个不同时刻。`onYield` 任务在运行的输入仍开放时决定回答是否成立：等待运行的任何人（父级的子智能体工具、聊天桥接）只得到通过它们的回答，其中一个可以让智能体重新开始工作。`afterRun` 任务对已成立的回答采取行动，在输入结算后：将回答投递到聊天、通知、子智能体向其父级的报告。`afterRun` 中的评审会太晚，因为调用方已经有回答。
 
-# 中止与崩溃 {#abort lede="Stop 对停泊工作做什么，以及崩溃或关闭后什么再次运行。"}
+# 中止与崩溃 {#abort lede="Stop 对挂起工作做什么，以及崩溃或关闭后什么再次运行。"}
 
-中止是持久标记，不是给运行代码的信号，这就是它到达没有运行代码的工作的原因。带中止标记的停泊任务立即停止等待：它无需等待信号、截止时间或任务即可为其中止处理器运行。其子任务首先被中止，与往常一样（spec §5.5）。
+中止是持久标记，不是给运行代码的信号，这就是它到达没有运行代码的工作的原因。带中止标记的挂起任务立即停止等待：它无需等待信号、截止时间或任务即可为其中止处理器运行。其子任务首先被中止，与往常一样（spec §5.5）。
 
 :::sequence animate | Ana 在 run_ci 等待 webhook 时按下 Stop。
 actor ana "Ana" "Stop" blue
 actor harness "Harness" accent
-actor tool "run_ci" "parked"
-actor ci "CI service" muted
+actor tool "run_ci" "已挂起"
+actor ci "CI 服务" muted
 ana -> harness: Conversation.abort()
-harness => harness: commit abort marks: generation, run_ci
-harness -> tool: abort invocation: cancel(args) with api.checkpoint
+harness => harness: 提交中止标记：generation、run_ci
+harness -> tool: 中止调用：cancel(args)，带 api.checkpoint
 tool -> ci: cancel(build 7)
-tool => harness: commit aborted result
+tool => harness: 提交中止结果
 ci -> harness: signal(41, ...)
 harness --> ci: closed
 :::
 
 :::steps | run_ci 的崩溃点
-+++ 停泊存储之前
++++ 挂起存储之前
 `execute()` 触发了构建，进程死亡。任务仍在 `execute`，没有 wake。重放安全：`execute()` 再次运行，memo 化的幂等键让 CI 返回相同构建。重放不安全：`interrupted`；之后只有工具自己的键能找到构建。
-+++ 停泊期间
++++ 挂起期间
 什么也不运行。打开保持任务睡眠且不计重启。webhook 可能在重启之前、期间或之后到达：无论哪种方式都被存储。
 +++ 唤醒与 intent 提交之间
-任务作为 `pending` 在 `parked` 带其 wake 回来；下一次保留再次运行 `parked` 处理器。工具什么都没运行。
+任务作为 `pending` 在 `parked` 带其 wake 回来；下一次预留再次运行 `parked` 处理器。工具什么都没运行。
 +++ 唤醒运行运行时
-Intent 已带 wake 提交。重放安全：运行以相同 wake 重复。重放不安全：`cancel` 以最后一次停泊的检查点运行，然后 `interrupted`。
+Intent 已带 wake 提交。重放安全：运行以相同 wake 重复。重放不安全：`cancel` 以最后一次挂起的检查点运行，然后 `interrupted`。
 +++ 结果之后
 结果提交与条目和槽位原子。什么都不重跑。
 :::
 
-# 看到等待什么 {#visibility lede="宿主和 UI 能看到停泊工作的什么，以及宿主如何决定是否保持唤醒。"}
+# 看到等待什么 {#visibility lede="宿主和 UI 能看到挂起工作的什么，以及宿主如何决定是否保持唤醒。"}
 
-任务图显示带 `until` 和键的睡眠节点，以及带策略的等待节点。停泊工具调用在 `pi.live` 中的槽位显示 `status: "sleeping"` 或 `"waiting"`。Durable 不存储等待内容的描述：问题的文本或批准的参数保存在提问者自己的记录中，以任务 ID 和键为键。
+任务图显示带 `until` 和键的睡眠节点，以及带策略的等待节点。挂起工具调用在 `pi.live` 中的槽位显示 `status: "sleeping"` 或 `"waiting"`。Durable 不存储等待内容的描述：问题的文本或批准的参数保存在提问者自己的记录中，以任务 ID 和键为键。
 
-宿主根据 `wake()` 而非任务图决定其进程是否必须保持运行：工作全部停泊的 Session 不活跃。它在调用 `signal()` 之前设置恢复唤醒，如同 `submit()` 之前。空闲时进程退出的宿主（如 p2 的 worker）在退出前将其下一个 `at` 交给持久的东西，因为 `onWake` 在提交后运行且没有东西等待它。p2 今天将每个图节点计为工作（`apps/p2/plugins/status/worker.ts`），必须切换到 `wake()`；其对话记录和活动视图必须学会新槽位状态。
+宿主根据 `wake()` 而非任务图决定其进程是否必须保持运行：工作全部挂起的 Session 不活跃。它在调用 `signal()` 之前设置恢复唤醒，如同 `submit()` 之前。空闲时进程退出的宿主（如 p2 的 worker）在退出前将其下一个 `at` 交给持久的东西，因为 `onWake` 在提交后运行且没有东西等待它。p2 今天将每个图节点计为工作（`apps/p2/plugins/status/worker.ts`），必须切换到 `wake()`；其对话记录和活动视图必须学会新槽位状态。
 
 # Durable 停在哪里 {#hosts lede="本设计留给宿主 harness 的内容，以及包装器的一条规则。"}
 
-Durable 提供原语：在信号上睡眠、`policy: "any"`、停泊的工具、睡眠的 `beforeTool`、`readSignal()`、唤醒和注册表更改时调用阶段的重跑、每个结果上的 `afterTool`、钩子返回的任务。宿主如何在其上组合插件钩子（哪个先运行、不可修改的观察者、多个门合并为一个回答、批准之前的参数更改、仅在所有批准通过后才取配额）是宿主的 harness 设计。p2 和 p3 从扩展顺序和这些原语构建它。想要自己有门的第三方任务声明其结果可能请求阻止或睡眠的钩子，并自行提交 sleep。
+Durable 提供原语：在信号上睡眠、`policy: "any"`、挂起的工具、睡眠的 `beforeTool`、`readSignal()`、唤醒和注册表更改时调用阶段的重跑、每个结果上的 `afterTool`、钩子返回的任务。宿主如何在其上组合插件钩子（哪个先运行、不可修改的观察者、多个门合并为一个回答、批准之前的参数更改、仅在所有批准通过后才取配额）是宿主的 harness 设计。p2 和 p3 从扩展顺序和这些原语构建它。想要自己有门的第三方任务声明其结果可能请求阻止或睡眠的钩子，并自行提交 sleep。
 
-包装器继续装饰工具的运行方式：命令前缀、超时。它们从不停泊。Harness 给每个包装器一个基础，其 `execute()` 记录它返回的停泊，因此组合返回但其基础未返回的停泊被识别并成为错误结果。
+包装器继续装饰工具的运行方式：命令前缀、超时。它们从不挂起。Harness 给每个包装器一个基础，其 `execute()` 记录它返回的挂起，因此组合返回但其基础未返回的挂起被识别并成为错误结果。
 
 # 未决问题 {.epilogue lede="评审结束时决定了什么。"}
 
-无。已决定：`afterTools` 任务可以用 `{ terminate: true }` 结束运行，如同 `terminate` 轮次结束；`RunEndTask` 和 `runEndTask`（1.5.0 发布）更名为 `HookTask` 和 `hookTask`，由钩子生成的任务；`run.yield` 保留在 `pi.live`；模型请求尚不能睡眠（推迟）；代码模式停泊其 VM 是单独工作（earendil-works/pi#11981）。（之后已构建：代码模式在其脚本的停泊调用上停泊，spec §7.6 "Parking"。）
+无。已决定：`afterTools` 任务可以用 `{ terminate: true }` 结束运行，如同 `terminate` 轮次结束；`RunEndTask` 和 `runEndTask`（1.5.0 发布）更名为 `HookTask` 和 `hookTask`，由钩子生成的任务；`run.yield` 保留在 `pi.live`；模型请求尚不能睡眠（推迟）；代码模式挂起其 VM 是单独工作（earendil-works/pi#11981）。（之后已构建：代码模式在其脚本的挂起调用上挂起，spec §7.6 "Parking"。）
 
 # 要构建的示例 {.appendix}
 
@@ -722,12 +722,12 @@ Durable 提供原语：在信号上睡眠、`policy: "any"`、停泊的工具、
 
 | 示例 | 展示 |
 |---|---|
-| `38-signals.ts` | 令牌、每个 `signal()` 结果、提前信号立即唤醒 sleep |
+| `38-signals.ts` | token、每个 `signal()` 结果、提前信号立即唤醒 sleep |
 | `39-ask-a-person.ts` | 带截止时间在信号上睡眠的任务：回答一次、过期一次；睡眠时的 `wake()` |
-| `40-tool-waits-for-webhook.ts` | `run_ci` 在信号上停泊；停泊前崩溃、停泊期间 Stop（`cancel`） |
-| `41-tool-polls.ts` | 按时间停泊并带退避轮询的工具 |
+| `40-tool-waits-for-webhook.ts` | `run_ci` 在信号上挂起；挂起前崩溃、挂起期间 Stop（`cancel`） |
+| `41-tool-polls.ts` | 按时间挂起并带退避轮询的工具 |
 | `42-parallel-children.ts` | `executeTool(..., { wait: false })` 和带 `policy: "any"` 的 `wait` |
-| `43-subagent-waits.ts` | 在 `SubmissionSettled` 上停泊的子智能体工具，同时其子级等待人 |
+| `43-subagent-waits.ts` | 在 `SubmissionSettled` 上挂起的子智能体工具，同时其子级等待人 |
 | `44-approval-gate.ts` | 带 memo 化截止时间的批准门，以及每次唤醒再次询问的安静时段门 |
 | `45-review-on-yield.ts` | 用 `{ continue }` 将智能体送回工作的评审任务；用户消息胜过它 |
 | `46-after-tools-terminate.ts` | 在 "go on" 时 steer、在 "stop" 时以 `{ terminate: true }` 结束运行的 `afterTools` 任务 |
@@ -753,4 +753,4 @@ Durable 提供原语：在信号上睡眠、`policy: "any"`、停泊的工具、
 
 # 术语表 {.appendix}
 
-**检查点：** 任务保存的步骤；对停泊工具，是它在停泊中返回的内容。**已消费：** 已唤醒其任务的键；它不服务第二次等待。**已过期：** 被 sleep 截止时间关闭的键。**门：** 可能阻止或睡眠的 `beforeTool` 钩子。**Intent：** 在工具代码运行前记录工具调用的提交。**调用：** 任务代码在内存中的一次运行。**键：** 命名对信号的一次等待。**Memo：** 活跃任务上的小型先写者胜出值。**停泊：** 提交 `waiting` 或 `sleeping` 并结束调用。**信号：** 投递给活跃任务的有类型 JSON 值。**令牌：** 信号的名称、版本和 schema。**唤醒：** 停泊工作再次运行的原因。
+**检查点：** 任务保存的步骤；对挂起工具，是它在挂起中返回的内容。**已消费：** 已唤醒其任务的键；它不服务第二次等待。**已过期：** 被 sleep 截止时间关闭的键。**门：** 可能阻止或睡眠的 `beforeTool` 钩子。**Intent：** 在工具代码运行前记录工具调用的提交。**调用：** 任务代码在内存中的一次运行。**键：** 命名对信号的一次等待。**Memo：** 活跃任务上的小型先写者胜出值。**挂起：** 提交 `waiting` 或 `sleeping` 并结束调用。**信号：** 投递给活跃任务的有类型 JSON 值。**token：** 信号的名称、版本和 schema。**唤醒：** 挂起工作再次运行的原因。
