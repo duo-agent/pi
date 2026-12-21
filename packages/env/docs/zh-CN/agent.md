@@ -48,7 +48,7 @@ pi-env paths [--state DIR] [--json]
     保留，`--name`不存在或相同，没有`--force`，服务`install`将设置（相同
     样，`none`与`--no-service`，并同名）安装和`running`：然后`install`既不会停止也不会
     重新启动Agent，并打印`changed: false`，`binary: "kept"`，没有`notes`。 再次运行安装程序
-    让Agent的会议单独进行。
+    让 Agent 的会话保持不变。
   -`--managed-by NAME`记录谁在`agent.json`中安装了Agent（`managedBy`;Pi Roam通过`pi-roam`，an
     不用手工安装）。 没有它的安装会保留记录的值；只有一个新的值才会记录
     重新启动。 它只改变谁清理：Pi Roam的服务器卸载删除它管理的Agent。
@@ -64,17 +64,17 @@ pi-env paths [--state DIR] [--json]
   态目录，并打印`{"uninstalled": true, "stateRemoved", "unregistered"}`。 要取消注册，它会停止
   Agent（因此它不能同时刷新其令牌）并撤销其自己的授予（RFC7009）:
   `POST <gateway>/v1/oauth/revoke`与`token=<refresh token>`，`client_id=pi-env`,
-  `token_type_hint=refresh_token`;一个200做,和半径标志着机器出来,这将其从删除
-  机器视图。 `unregistered`是`false`，没有注册证书和`--keep-registration`,
-  这就跳过了。 无法到达或回答任何内容的网关，但200失败卸载：nothing is
-  删除后，服务将再次启动（没有一个Agent启动的Agent将停止），错误名称为`--force`。 随着`--force`卸载继续，并
+  `token_type_hint=refresh_token`；返回 200 即完成，Radius 会将机器登出，从而将其从
+  Machines 视图删除。 `unregistered` 为 `false`，前提是没有带凭据的注册且指定了 `--keep-registration`，
+  这就跳过了。 无法连接或返回 200 以外任何响应的网关会使卸载失败：不会
+  删除任何内容，服务会重新启动（不是由服务启动的 Agent 保持停止），错误信息会提示 `--force`。使用 `--force` 时卸载继续，并且
   stderr说，机器保持在Radius处列出（所有者在Radius的Machines视图中删除它）。
 -`paths`打印数据和状态目录和工具文件夹（在SSH上的部署将pi-env放在这个文件夹上
   机），各一条`name  path`线，或与`--json` `{data, state, tools}`。 它什么也改变不了。
 
 网关默认为`https://radius.pi.dev`;`http://`网关（然后是`ws://`）用于本地开发和测试
 并且只接受环回主机（`localhost`，127.0.0.0/8，`[::1]`）：`install`，`enroll`和`agent`拒绝任何
-其他，因为承载令牌和会话将以纯文本形式穿越网络。
+其他，因为 Bearer 令牌和会话将以纯文本形式穿越网络。
 
 `https`网关通过TLS（aws-lc-rs的rustls）通过混合后量子密钥交换到达
 X25519mlkem768当网关支持它时，如Radius所做的那样：通过经典密钥交换记录的会话可能是
@@ -82,7 +82,7 @@ X25519mlkem768当网关支持它时，如Radius所做的那样：通过经典密
 没有它的TLS1.3网关在同一往返中获得X25519（rustls也发送该共享）;p-384优先于
 X25519和P-256仅当网关请求另一个组或使用TLS1.2时。
 
-## 报名
+## 注册
 
 -使用代码（`--code`或`--code-stdin`，它从stdin读取它，因此它不在进程列表中）：Agent
   生成一个小写的UUIDv4服务器ID，并在 `POST <gateway>/v1/oauth/token` 与
@@ -103,34 +103,34 @@ X25519和P-256仅当网关请求另一个组或使用TLS1.2时。
   -重新注册代码绑定到一台机器，并拒绝另一个ID与400`server_id_mismatch`和绑定
     `server_id`：Agent用那个ID重新兑换。 它的成功撤销了机器早期的赠款。
 
-## 档案
+## 文件
 
 他们去哪里是平台的惯例，至于每个Pi工具（[paths.md](paths.md));`pi-env paths`打印出来。
 
-| 目录 | macOS的 | Linux、Android | 窗户 |
+| 目录 | macOS | Linux、Android | Windows |
 | --- | --- | --- | --- |
-| 数据资料 | `~/Library/Application Support/Pi/env` | `~/.local/share/pi/env` | `%LOCALAPPDATA%\Pi\env` |
-| 国家 | `~/Library/Logs/Pi/env` | `~/.local/state/pi/env` | `%LOCALAPPDATA%\Pi\logs\env` |
+| 数据 | `~/Library/Application Support/Pi/env` | `~/.local/share/pi/env` | `%LOCALAPPDATA%\Pi\env` |
+| 状态 | `~/Library/Logs/Pi/env` | `~/.local/state/pi/env` | `%LOCALAPPDATA%\Pi\logs\env` |
 
 `--state DIR`将两者都放在`DIR`中，然后服务使用`--state DIR`运行Agent。 两个目录都有模式
-0700. 每个文件都以原子方式写入（在其上重命名的临时文件）。
+0700. 每个文件都以原子方式写入（先写临时文件，再重命名覆盖）。
 
-| 档案 | 目录 | 内容 |
+| 文件 | 目录 | 内容 |
 | --- | --- | --- |
-| `agent.json` | 数据资料 | `{gateway, serverId, organizationId, principalId, publicOrigin, name, service: {kind, name}, managedBy?, version?}`：`managedBy`谁安装了Agent（`install --managed-by`），`version` `bin/pi-env`的版本 |
-| `credentials.json` | 数据资料 | `{access_token, refresh_token, expires_at}`（自纪元以来的毫秒），模式0600 |
-| `forwards.json` | 数据资料 | `{forwards: [{id, port, name?, public?, tag?}]}` |
-| `bin/pi-env` | 数据资料 | 服务运行的已安装二进制文件 |
-| `task.xml` | 数据资料 | 仅限Windows:计划任务的定义 |
-| `status.json` | 国家 | 中继状态正在运行的Agent报告（请参阅`status`） |
-| `agent.log` | 国家 | Agent的日志，移动到`agent.log.1`在1MiB（一代保留） |
+| `agent.json` | 数据 | `{gateway, serverId, organizationId, principalId, publicOrigin, name, service: {kind, name}, managedBy?, version?}`：`managedBy`谁安装了Agent（`install --managed-by`），`version` `bin/pi-env`的版本 |
+| `credentials.json` | 数据 | `{access_token, refresh_token, expires_at}`（自纪元以来的毫秒），模式0600 |
+| `forwards.json` | 数据 | `{forwards: [{id, port, name?, public?, tag?}]}` |
+| `bin/pi-env` | 数据 | 服务运行的已安装二进制文件 |
+| `task.xml` | 数据 | 仅限Windows:计划任务的定义 |
+| `status.json` | 状态 | 运行中的 Agent 报告的中继状态（请参阅 `status`） |
+| `agent.log` | 状态 | Agent 的日志，达到 1 MiB 时轮转到 `agent.log.1`（保留一代） |
 
 在Linux和Android上，pi-env不读取`XDG_*`变量：每个命令都必须找到注册，无论它是从
 一个登录shell，一个普通的`ssh host command`（p2如何运行`status`和`install`），cron或服务管理器，以及每个
 这些设置变量不同，如果有的话。 跟随它们会让一个shell第二次注册机器
 而另一个的`uninstall`什么都没有删除。 一个`XDG_DATA_HOME`或`XDG_STATE_HOME`将放置目录
-其他地方在警告（stderr;Agent的Agent日志）中命名。 macOS读取没有变量，而Windows'
-`%LOCALAPPDATA%`是用户自己的，每个过程都是一样的。
+其他地方在警告（stderr;Agent 日志）中命名。 macOS 不读取这些变量，而 Windows 的
+`%LOCALAPPDATA%` 属于用户，在每个进程中相同。
 
 在这些目录之前注册的具有`~/.pi/env/agent.json`（Windows `%USERPROFILE%\.pi\env`）的计算机保留
 那个地方：没有`--state` pi-env使用`~/.pi/env`，就好像给出了`--state ~/.pi/env`（其中的每个文件，以及
@@ -143,15 +143,15 @@ X25519和P-256仅当网关请求另一个组或使用TLS1.2时。
 ## 中继主机
 
 Agent将p2大脑（`apps/p2/plugins/radius/brain.ts`）的主机端连接到Rust，其中继协议为
-半径(`packages/gateway/src/servers/protocol.ts`)。
+Radius(`packages/gateway/src/servers/protocol.ts`)。
 
--它连接`wss://<gateway>/v1/servers/<serverId>/connect?replace=1&name=<name>`与'授权：承载
-  <access token>`, offering only `pi-服务器.主机。v5'。 名称是配置的，否则主机名。
+- 它连接 `wss://<gateway>/v1/servers/<serverId>/connect?replace=1&name=<name>`，并携带 `Authorization: Bearer
+  <access token>`，仅提供 `pi-server.host.v5`。名称取配置的名称，否则使用主机名。
 -心跳：20秒后一个`ping`没有任何来自中继的消息，60秒后连接被视为丢失
-  （挂钟时间，所以睡眠被立即注意到）。 重新连接从1秒,加倍,到30秒.
--替换：用1012"服务器主机替换"关闭的主机被具有相同服务器ID的另一个Agent替换;
-  它在没有`replace`的情况下重新连接，所以继电器回答409，直到另一个消失，并再次替换它
-  被连接。
+  （挂钟时间，所以睡眠被立即注意到）。 重新连接退避从 1 秒开始，每次翻倍，最多 30 秒。
+-替换：关闭的主机以 1012“server host replaced”被另一个具有相同 server ID 的 Agent 替换；
+  它不带 `replace` 重新连接，因此中继返回 409，直到另一个连接消失，
+  它再次替换并连接。
 -令牌：访问令牌在5分钟内到期时刷新（`grant_type=refresh_token`），并在
   网关为它回答了401;返回的刷新令牌替换存储的令牌。 用400或401拒绝刷新
   意味着机器被删除（删除后，主机连接回答401`invalid_token`和刷新
@@ -161,7 +161,7 @@ Agent将p2大脑（`apps/p2/plugins/radius/brain.ts`）的主机端连接到Rust
   再次注册，并且Agent退出（服务以新状态再次启动它），而不是写入它的旧
   授予新的.
 -所有者是`{kind: "user", id: principalId, organization_id: organizationId}`。
--当主机套接字丢失时，每个通道都以它结束，因为继电器使它们失效。
+-当主机套接字丢失时，每个通道都以它结束，因为中继使它们失效。
 
 `connection_open`处理如下:
 
@@ -178,13 +178,13 @@ Agent将p2大脑（`apps/p2/plugins/radius/brain.ts`）的主机端连接到Rust
 ### Env频道
 
 Agent打开通道的套接字，`/v1/servers/<serverId>/channels/<connection_id>`与子协议
-`pi-server.channel.v1`和承载令牌（在401之后用刷新的令牌重试一次；失败被回答
+`pi-server.channel.v1`和 Bearer 令牌（在401之后用刷新的令牌重试一次；失败被回答
 用`connection_close`1011，所以中继一次失败客户端的升级）。 客户端的第一条消息必须是
 文本头`{"type":"pi-env","token":"<1 to 64 lowercase hex digits>"}`在30秒内；Agent用二进制回答
 消息`PI-ENV <token>\n`，然后运行一个会话，就像`serve`在stdio上所做的那样：客户端二进制消息是
 它的输入，每个输出帧作为一个二进制消息出去。 丢失或无效的头部，或后面的短信,
-用1008关闭通道。 当通道结束（或30秒不发送任何东西）时，会话开始的所有内容都是
-被杀了，就像stdin的结尾一样。 停止Agent（SIGTERM，SIGINT，SIGHUP）会杀死每个会话的命令。
+用1008关闭通道。 当通道结束（或30秒不发送任何东西）时，会话启动的所有内容都会
+被杀了，与 stdin 结束相同。 停止Agent（SIGTERM，SIGINT，SIGHUP）会杀死每个会话的命令。
 会话是独立的；每个会话都在自己的线程上运行，就像`serve`所做的那样（没有异步运行时）。
 
 Env通道会话具有操作`forwards`，`forwardSet`和`forwardRemove`（[protocol.md](protocol.md),
@@ -202,8 +202,8 @@ Env通道会话具有操作`forwards`，`forwardSet`和`forwardRemove`（[protoc
 -匿名访问者一次最多获得8个WebSocket通道和32个HTTP请求（`src/agent/visitors.rs`）：Radius
   为一台机器提供32个WebSocket客户端和128个HTTP请求，包括所有者的请求，因此访问者不能全部接收它们。
   除此之外，WebSocket被1008拒绝，这释放了中继的插槽，并且请求回答了503。 业主的
-  通道不计算在内。 当向前移动，移动到另一个端口或停止公开时，其访问者
-  通道立即结束（`connection_close`1008），WebSockets和飞行中的请求;所有者的住宿。
+  通道不计入其中。当转发被移除、改到另一个端口或停止公开时，其访问者
+  通道（WebSocket 和进行中的请求）立即以 `connection_close` 1008 结束；所有者的通道保留。
 -所有者的渠道被拒绝时，他们的`Origin`是一个页面，不得使用所有者的访问
   (`src/agent/origin.rs`)。 所有机器的所有前向源共享一个域，该域没有公共后缀，因此在
   任何人的转发都与所有者的站点相同，浏览器发送所有者的`SameSite=Lax`视图cookie
@@ -214,8 +214,8 @@ Env通道会话具有操作`forwards`，`forwardSet`和`forwardRemove`（[protoc
   跨站点请求无论如何都不会有松懈的cookie. 匿名通道没有凭据，也不会被检查。
 -`Host`是`localhost:<port>`;等于forward的公共原点的`Origin`变为`http://localhost:<port>`;
   `X-Forwarded-Host`和`X-Forwarded-Proto`命名公共来源。 逐跳标头和客户端地址
-  标题`Forwarded`、`X-Forwarded-For`和`X-Real-IP`被删除。
--不能按原样写入的请求头（不是大写字母的方法，具有
+  标头 `Forwarded`、`X-Forwarded-For` 和 `X-Real-IP` 会被删除。
+-不能按原样写入的请求头（方法不是大写字母，具有
   除了可见的ASCII，带有CR，LF或NUL的标头值，格式错误或冲突的`Content-Length`）答案
   400（HTTP）或用1008（WebSocket）拒绝。
 -HTTP：一个带有`Connection: close`的HTTP/1.1请求。 使用`Content-Length`的请求保留它，最多得到
@@ -225,8 +225,8 @@ Env通道会话具有操作`forwards`，`forwardSet`和`forwardRemove`（[protoc
   以最多256kib的帧发送,从不超过中继的窗口未确认. 一个`Location`开头
   `http://localhost:<port>`或`http://127.0.0.1:<port>`（后跟无，`/`或`?`）指向公共原点。
   没有任何监听，或者在响应头之前失败，回答502"这个端口N上没有任何监听
-  机器。"；以`connection_close`结束信道后的故障。 响应头半径将拒绝答案
-  502"本机端口N上的服务器以无法传递的响应应答。"：外面的状态
+  机器。"；以 `connection_close` 结束信道。 对于 Radius 会拒绝的响应标头，回答
+  502“本机端口 N 上的服务器返回了无法传递的响应。”：状态码不在
   200-599（101，999），或超过15KiB的`response`控制消息（Radius关闭主机套接字，并与每个
   通道和每个会话的命令，对于一个超过其16KiB `maxControlMessageBytes`）。 所以没有本地应用程序
   答案，也不是访问者所回答的任何东西，都可能使机器失去连接。
@@ -245,7 +245,7 @@ Env通道会话具有操作`forwards`，`forwardSet`和`forwardRemove`（[protoc
 | --- | --- | --- |
 | Linux操作系统 | systemd用户单元`~/.config/systemd/user/<name>.service`运行`<data>/bin/pi-env agent`（`Restart=always`，`RestartSec=2`），`daemon-reload`，`enable`，`restart`;然后`loginctl enable-linger $USER`，当失败时发出警告。 没有用户systemd（`systemctl --user show-environment`失败）：`none`，带有`nohup`和crontab `@reboot`指令 | 编译（aarch64和x86_64musl的clippy）;不运行 |
 | macOS的 | LaunchAgent `~/Library/LaunchAgents/<label>.plist`（`RunAtLoad`，`KeepAlive`，`ThrottleInterval`5），`launchctl bootout`然后`bootstrap`在`gui/$UID`，其他`user/$UID`（没有GUI会话，通过SSH） | 是：`test/agent-launchd.test.ts` |
-| 窗户 | 当前用户登录时的计划任务`<name>`（`InteractiveToken`，没有时间限制，每分钟在失败时重新启动），使用`schtasks /Create /XML`从UTF-16任务XML创建，以`schtasks /Run`开始 | **unvalidated**:compiles(clippy for x86_64-pc-windows-msvc);Agent运行时可能会显示控制台窗口 |
+| Windows | 当前用户登录时的计划任务`<name>`（`InteractiveToken`，没有时间限制，每分钟在失败时重新启动），使用`schtasks /Create /XML`从UTF-16任务XML创建，以`schtasks /Run`开始 | **未验证**：可编译（clippy，x86_64-pc-windows-msvc）；Agent 运行时可能显示控制台窗口 |
 | 安卓(Termux) | `~/.termux/boot/<name>`（需要Termux：Boot应用程序）和一个立即启动，分离;崩溃后没有重新启动 | **未验证**：编译（aarch64-linux-android的clippy） |
 
 登录环境（POSIX）：服务以裸环境启动（launchd的路径为`/usr/bin:/bin:/usr/sbin:/sbin`）。
@@ -268,7 +268,7 @@ started可能会保持输出打开），或者最多10s。 没有结果，它会
 
 ## 发展
 
-`npm run build:daemon`构建`daemon/target/debug/pi-env`。 Agent测试使用假半径
+`npm run build:daemon`构建`daemon/target/debug/pi-env`。 Agent 测试使用模拟的 Radius
 （`test/fixtures/agent-relay.ts`：OAuth端点，带有通道套接字和HTTP信用的主机协议v5）并运行
 pi-env通过它与`Connection`和一个小桥（`test/fixtures/agent-bridge.ts`）进行会话:
 

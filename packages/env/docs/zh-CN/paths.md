@@ -1,15 +1,15 @@
-# Pi的工具保存文件的地方
+# Pi 工具保存文件的位置
 
-每个Pi工具（Pi Roam，pi-env，Mac应用程序）都将每种文件放在其平台期望的地方：苹果的文件夹上
-macOS，Linux上的XDG基本目录，Windows上的`%LOCALAPPDATA%`；macOS和Windows上的配置在
+每个 Pi 工具（Pi Roam、pi-env、Mac 应用）都把每种文件放在平台期望的位置：macOS 上使用 Apple 文件夹，
+Linux 上使用 XDG 基础目录，Windows 上使用 `%LOCALAPPDATA%`；在 macOS 和 Windows 上配置位于
 `~/.config/pi`，XDG默认值。 违背平台的约定会以工具无法控制的方式（缓存和日志的备份,
 清理器和卸载器丢失文件，日志从控制台丢失）;处理差异是工具的代码
 自己的。
 
-此表是布局的一个语句。 Pi Roam(`apps/p4/src/files.ts`)和pi-env(`daemon/src/paths.rs`,
+此表是布局的唯一依据。 Pi Roam(`apps/p4/src/files.ts`)和pi-env(`daemon/src/paths.rs`,
 `src/paths.ts`）实现它，他们的测试针对共享夹具检查它们
 [`platform-paths.json`](platform-paths.json)。 没有其他硬编码路径：docs,
-脚本和Agent询问工具（`pi-roam paths`，`pi-env paths`）。 夹具外有三行：Agent文件
+脚本和 Agent 询问工具（`pi-roam paths`，`pi-env paths`）。 夹具外有三行：Agent文件
 （Pi Roam的提示和mcp插件，在Agent工作的机器上阅读），Mac应用程序自己的文件（应用程序）和
 命令行安装(pi.dev的安装程序，`apps/p4/docs/install.md`）。 上传在夹具中，由
 pi-env的客户端单独（`src/paths.ts`，对于Pi Roam的机器类型）；守护进程只报告放置它们的地方。
@@ -17,12 +17,12 @@ pi-env的客户端单独（`src/paths.ts`，对于Pi Roam的机器类型）；�
 ## 布局
 
 Pi是一个人的Pi Roam服务器;`<name>`是其名称，`default`除非选择。 以Pi命名的文件夹使用
-准确命名（Pi名称是小写）。 只有家庭文件夹遵循平台的拼写（`Pi`在苹果的
-文件夹和`%LOCALAPPDATA%`，XDG文件夹和`~/.config`中的`pi`）;它们下面的工具名称的每个文件夹都是
-每个系统的小写（`pis`，`server`，`env`，`tools`，`uploads`，Windows的`logs`和`cache`，Mac应用程序的
+准确命名（Pi 名称是小写）。只有 family 文件夹遵循平台的拼写（Apple 文件夹中的 `Pi`，以及
+`%LOCALAPPDATA%` 中同样是 Pi，XDG 文件夹和 `~/.config` 中使用 `pi`）；它们下面由工具命名的每个文件夹都
+在每个系统中都是小写（`pis`，`server`，`env`，`tools`，`uploads`，Windows的`logs`和`cache`，Mac应用程序的
 `runtime`），因此名称永远不依赖于平台，构建或识别路径的代码不需要系统的情况。
 
-| 什么 | macOS的 | Linux和Android | 窗户 |
+| 项目 | macOS | Linux 和 Android | Windows |
 | --- | --- | --- | --- |
 | 任何Pi工具都可以读取配置家族文件夹（每个Pi加载`plugins/`） | `~/.config/pi` | `$XDG_CONFIG_HOME/pi` | `%USERPROFILE%\.config\pi` |
 | Agent的文件（`AGENTS.md`、`mcp.json`、`skills/`、`prompts/`），在Agent工作的每台机器上 | `~/.config/pi` | `~/.config/pi` | `%USERPROFILE%\.config\pi` |
@@ -34,26 +34,26 @@ Pi是一个人的Pi Roam服务器;`<name>`是其名称，`default`除非选择�
 | pi-env的数据（注册，凭据，安装的二进制文件） | `~/Library/Application Support/Pi/env` | `~/.local/share/pi/env` | `%LOCALAPPDATA%\Pi\env` |
 | pi-env的状态(`agent.log`,`status.json`) | `~/Library/Logs/Pi/env` | `~/.local/state/pi/env` | `%LOCALAPPDATA%\Pi\logs\env` |
 | 通过SSH部署的pi-env二进制文件 | `~/Library/Application Support/Pi/tools` | `~/.local/share/pi/tools` | `%LOCALAPPDATA%\Pi\tools` |
-| 上传（作曲家附加的文件，Agent制作的图像），每个会话在Agent工作的每台机器上一个文件夹 | `~/Library/Application Support/Pi/uploads/<session>` | `~/.local/share/pi/uploads/<session>` | `%LOCALAPPDATA%\Pi\uploads\<session>` |
+| 上传（composer 附加的文件，Agent制作的图像），每个会话在Agent工作的每台机器上一个文件夹 | `~/Library/Application Support/Pi/uploads/<session>` | `~/.local/share/pi/uploads/<session>` | `%LOCALAPPDATA%\Pi\uploads\<session>` |
 | Mac应用程序自己的文件 | `~/Library/Application Support/Pi/runtime`, `…/backups` | 没有应用程序 | 还没有应用程序 |
 | 命令行安装（节点、pi-env、Pi Roam的构建） | `~/Library/Application Support/Pi/install` | `$XDG_DATA_HOME/pi/install`（android上无） | 还没有 |
 
 -**变量。**在Linux和Android上，作为绝对路径的每个`XDG_*_HOME`都会移动它的类型;unset，empty或
   相对而言，它的默认使用（`~/.config`，`~/.local/share`，`~/.local/state`，`~/.cache`）。 在Windows上相同
   持有`LOCALAPPDATA`（默认为`<home>\AppData\Local`）；配置在家中是`.config\pi`，一棵树
-  macOS和Linux的默认，与父母一起制作。 macOS读取无变量：从Finder启动的应用程序看不到shell的
+  macOS和Linux的默认，连父目录一起创建。 macOS读取无变量：从Finder启动的应用程序看不到shell的
   变量，并且终端中的Mac app和`pi-roam`必须在一个地方找到一个Pi。 其他POSIX系统如下
   Linux的。
 -**pi-env不读取`XDG_*`变量。**它的文件夹是Linux的默认值，不管变量说什么：它的命令
   从登录shell，普通`ssh host command`s，cron和服务管理器运行，这些管理器设置变量不同或
   根本没有，而且每个都必须找到一个注册（否则一个shell的安装将再次注册计算机,
-  another's uninstall remove nothing）。 将移动它们的变量在警告中命名
-  （[agent.md](agent.md)). `%LOCALAPPDATA%` 在Windows用户的每个进程中都是一样的，所以它很重要。
+  另一个 shell 的卸载则什么也不会删除）。会移动它们的变量会在警告中列出
+  （[agent.md](agent.md)）。在 Windows 上，`%LOCALAPPDATA%` 对每个用户、每个进程都相同，所以它很重要。
 -**设备策略**是机器管理员的：没有变量移动它（一个人设置自己的变量），并且每个
-  途中的文件，链接和文件夹必须是root的（macOS：也是`admin`组的），并且没有其他人可写。 每个
+  路径上的每个文件、链接和文件夹都必须归 root 所有（macOS：也是`admin`组的），并且没有其他人可写。 每个
   配置文件从Pi自己的设备策略之前读取（`pi.json`，`mcp.json`，`models.json`,
   `keybindings.json`;文件后按名称下拉）。 Pi的工具从不写在那里或写入Pi的配置。
--**Home**是用户的主文件夹（`HOME`;在Windows上是配置文件文件夹），每个路径都来自它：a
+-**Home** 是用户的主文件夹（`HOME`;在Windows上是配置文件文件夹），每个路径都来自它：a
   设置`HOME`的测试将它们全部移动。
 -**一个文件夹。**`pi-roam --dir <path>`将所有Pi的类型保存在该文件夹中（它的日志在`logs/`中，它的缓存在
   `cache/`)、`pi-env --state <dir>`全部为pi-env的。
@@ -61,7 +61,7 @@ Pi是一个人的Pi Roam服务器;`<name>`是其名称，`default`除非选择�
   `plugin-copies/`（获取的副本，在每个根之外），都是私有的；`pi-roam paths`将它们命名为`sources`和
   `copies`。
 -**通过reach配置文件夹。**一个人写的内容生活在config family文件夹中。 每个Pi读的是在
-  它的顶部（`plugins/`）;Agent的文件在`~/.config/pi`，家庭文件夹的默认位置（下图）;什么一个
+  它的顶部（`plugins/`）;Agent的文件在`~/.config/pi`，family 文件夹的默认位置（见下文）；一个
   工具读取单独在该工具的文件夹中：`server/<name>`中的Pi自己的，`env`中的pi-env（计划：它读取no
   配置）。 `server`单独保存Pis的文件夹。 一个Pi读取自己的文件夹，然后是家庭文件夹。 条目文件夹
   结合起来，从最具体的文件夹中提取一个名称的条目，作为一个完整的文件是：每个Pi加载
@@ -87,8 +87,8 @@ Pi是一个人的Pi Roam服务器;`<name>`是其名称，`default`除非选择�
 -**控制台主机**Windows守护程序运行终端与（`conpty.dll`和`OpenConsole.exe`，嵌入在
   daemon)是在第一次使用时写入工具文件夹中的`conpty-<content hash>`，守护进程自己的或已部署的。
 -**还没有在布局中：**编码Agent的`~/.pi/agent`。
--在macOS上，除了设置，日志和缓存之外的所有内容都是一棵树，`~/Library/Application Support/Pi/`。 时间
-  机跳过`~/Library/Logs`和`~/Library/Caches`。
+-在macOS上，除了设置，日志和缓存之外的所有内容都是一棵树，`~/Library/Application Support/Pi/`。Time
+   Machine 跳过`~/Library/Logs`和`~/Library/Caches`。
 
 ## 长套接字路径的短链接
 
@@ -102,21 +102,21 @@ Pi的服务器及其supervisor通过其数据文件夹（`server.sock`）中的�
 -Linux和Android：`$XDG_RUNTIME_DIR`当它是绝对路径时;没有它会拒绝太长的路径。
 
 套接字文件留在数据文件夹中，并保持锁定;链接保持无状态，用户的任何进程
-重拍它。 一个可以绑定或连接较长地址的程序（Mac应用程序的`CommandChannel`）使用套接字
+重新创建它。 一个可以绑定或连接较长地址的程序（Mac应用程序的`CommandChannel`）使用套接字
 路径本身。
 
 ## 从旧的布局移动
 
-旧的地方是`~/.pi/p4/<name>`（一个Pi，每种都在一个文件夹中），`~/.pi/env`（pi-env）和`~/.pi/p4/uploads`（
-上传，不移动：一个抄本提到一个较旧的上传名称它的旧路径，在那里保持可读性）。 一个Pi的
+旧位置是`~/.pi/p4/<name>`（一个Pi，每种都在一个文件夹中），`~/.pi/env`（pi-env）和`~/.pi/p4/uploads`（
+上传，不移动：记录中提到较旧上传时会使用其旧路径，该路径在那里仍可读）。 一个Pi的
 旧的布局是手工移动的（Pi Roam的自述）。 在`~/.pi/env`中注册了pi-env的机器保留了它
 （[agent.md](agent.md)). 下的pi-env二进制文件 `~/.pi/mobile/tools` 在远程机器上留下;部署将
 工具文件夹中的下一个。 `~/.pi/p4`（`AGENTS.md`，`mcp.json`，`skills/`，`prompts/`）中的Agent文件移动
 手到每台机器上的`~/.config/pi`，以及从`%APPDATA%\Pi`到`%USERPROFILE%\.config\pi`在Windows上的Pi配置,
 每个Pi都停止了。
 
-系列文件夹下面的名称之前是macOS和Windows上的标题大小写（`Pis`、`Env`、`Tools`、`Runtime`等
-Windows `Pi\Logs`和`Pi\Cache`）;它们现在在每个系统上都是小写。 macOS和Windows的文件系统忽略
-默认情况下，因此现有文件夹在其新名称下找到，并且没有任何移动;他们在磁盘上的名称保留
-旧的情况下，直到删除。 只有区分大小写的卷（APFS或这样做的Windows文件夹）需要手工重命名它们,
-每个Pi都停止了。
+family 文件夹下的名称以前在 macOS 和 Windows 上使用首字母大写（Title Case）（`Pis`、`Env`、`Tools`、`Runtime`等
+Windows `Pi\Logs` 和 `Pi\Cache`）；它们现在在每个系统上都是小写。macOS 和 Windows 的文件系统默认
+不区分大小写，因此现有文件夹会以新名称找到，不会发生移动；磁盘上的名称保留
+旧的大小写，直到被删除。只有区分大小写的卷（APFS 或特意设为区分大小写的 Windows 文件夹）才需要手工重命名，
+并停止所有 Pi。

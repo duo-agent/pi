@@ -34,24 +34,24 @@ bytes           raw payload, the remaining length - 9 - jsonLength bytes
 所有整数都是big-endian。 一帧是最多16MiB;更大的传输由客户端分裂。 JSON的请求
 不解析得到`EINVAL`错误；成帧错误结束连接。
 
-| 类型 | 姓名 | 方向感 | 意义 |
+| 类型 | 名称 | 方向 | 含义 |
 | --- | --- | --- | --- |
 | 1 | 请求 | 客户端→守护进程 | `json.op`命名操作 |
 | 2 | 结果 | 守护进程→客户端 | 请求成功`id`;请求完成 |
 | 3 | 错误 | 守护进程→客户端 | 请求`id`失败；请求完成 |
 | 4 | 活动 | 守护进程→客户端 | 正在运行的请求的进度（`exec`，`pty`，`ptyAttach`和`process`输出，`watch`更改），而不是完成它 |
 | 5 | 取消 | 客户端→守护进程 | 取消请求`id`;见下文 |
-| 6 | 平 | 两者兼而有之 | liveness;接收器忽略它 |
+| 6 | ping | 双向 | 存活检测；接收方忽略 |
 
 错误是`{ code, message, syscall?, path? }`。 `code`是一个节点式错误代码（`ENOENT`，`EISDIR`,
 `ERR_FS_EISDIR`，。..)或执行代码`shell_unavailable`、`spawn_error`、`timeout`、`aborted`、`unknown`中的一种。
 消息是诊断性的；只有代码是合同的一部分。
 
 路径是绝对JSON字符串;客户端在发送之前解析相对路径，`~`和`file://` Url。 字符串是
-发送格式良好（单独的Agent变为U+FFFD）并编码为UTF-8，因为节点编码字符串路径和参数。 档案
+发送格式良好（孤立的代理项变为 U+FFFD）并编码为UTF-8，因为节点编码字符串路径和参数。 归档
 内容和输出以原始有效负载字节的形式传输。
 
-## 取消预约
+## 取消
 
 取消命名一个请求。 守护进程在运行每个请求之前注册它，所以在它之后立即发送一个取消
 请求永远不会丢失。 `exec`，`pty`和`process`杀死命令的进程组并以`aborted`结束;`{ mode: "kill" }`杀死
@@ -60,7 +60,7 @@ bytes           raw payload, the remaining length - 9 - jsonLength bytes
 短，完成正常。 取消`ptyAttach`或`pty`与`keep`，在任一模式，只分离：
 请求以`aborted`结束，程序继续运行。
 
-## 排程
+## 调度
 
 文件操作在固定的工作线程池上运行；`exec`、`pty`、`process`和`watch`在各自的线程上运行。
 `ptyWrite`、`ptyResize`、`ptyForeground`、`processWrite`和`processCloseStdin`按到达顺序由
@@ -69,14 +69,14 @@ bytes           raw payload, the remaining length - 9 - jsonLength bytes
 答复。 没有输出窗口的命令的输出等待，而超过4mb的输出是未发送的，这会减慢
 命令就像一个完整的管道一样.
 
-## 活力
+## 存活检测
 
 每一侧每5秒发送`ping`。 守护进程会杀死它启动的每个进程组，并在30秒后退出
 不接收任何字节，当stdin结束时，或在`SIGTERM`，`SIGINT`或`SIGHUP`上。 断开的连接或
 停止守护程序因此停止远程命令，除了保留的终端，其附件只分离。 在Windows上，终止的守护进程无法清理，但作业
 运行`exec`命令、`process`程序和`pty`终端（不保留的）的对象以它结束，一切都以它结束
 这些开始;一个包装
-应用程序的孩子（除了商店的PowerShell和WinGet的孩子）离开每个工作并继续运行，就像一个
+应用程序的孩子（除了 Microsoft Store 的 PowerShell 和 WinGet 的子进程）离开每个工作并继续运行，就像一个
 没有作业运行的命令。 客户端失败丢失的请求
 与`{ code: "unknown", lost: true }`连接，并在下一个请求时启动一个新的守护进程；句柄属于
 打开它们的守护进程，因此对它们的请求失败而不是到达新的。
@@ -84,7 +84,7 @@ bytes           raw payload, the remaining length - 9 - jsonLength bytes
 ## 操作
 
 `hello { protocol }`→`{ protocol, version, os, arch, home, dataHome, tmpdir, cwd, driveCwds, pid, exe, features }`。
-的第一请求。 `version`是守护进程附带的npm软件包版本;`os`和`arch`是Rust的
+必须是第一个请求。 `version`是守护进程附带的npm软件包版本;`os`和`arch`是Rust的
 `std::env::consts`值（`linux`，`android`，`macos`，`windows`;`x86_64`，`aarch64`），其中客户端的
 `nodePlatform`映射到节点的名称;`dataHome`是Windows上的`LOCALAPPDATA`（在其他地方遗漏并且未设置时），
 将Pi的文件夹放在那里（[paths.md](paths.md));`tmpdir`遵循远程节点的`os.tmpdir()`规则;`cwd`和
@@ -97,11 +97,11 @@ Windows守护进程之前，它回答`pty`与`ENOTSUP`。 `pi-env agent`的会�
 
 文件操作采用`{ path }`（以及列出的字段）并返回`{}`，除非另有说明:
 
-| op的 | 字段 | 结果 |
+| 操作 | 字段 | 结果 |
 | --- | --- | --- |
 | `lstat` |  | `info` |
 | `realpath` |  | `{ path }` |
-| `write` | `append`,`parents?`(默认为true),`keep?`,有效载荷 | 创建缺少的父节点，如节点的递归`mkdir`，打开如`writeFile`(`w`)或`appendFile`(`a`)，写入有效负载；用`keep`、`{ handle }`表示`writeChunk` |
+| `write` | `append`,`parents?`(默认为true),`keep?`,有效载荷 | 创建缺失的父目录，如节点的递归`mkdir`，打开如`writeFile`(`w`)或`appendFile`(`a`)，写入有效负载；用`keep`、`{ handle }`表示`writeChunk` |
 | `writeChunk` | `handle`，有效载荷 | 追加到一个保留的写句柄；在一个失败的块之后，以后的块用`EBADF`失败 |
 | `truncate` | `size` |  |
 | `fsync` |  |  |
@@ -119,14 +119,14 @@ Windows守护进程之前，它回答`pty`与`ENOTSUP`。 `pi-env agent`的会�
 | `close` | `handle` |  |
 
 `listFiles { path, hidden?, gitignore?, exclude?, maxEntries?, maxBytes?, timeoutMs? }`列出了下面的树
-目录`path`（特性`listFiles`）：不遵循的文件、目录和符号链接；其他类型的
+目录`path`（特性`listFiles`）：不跟随符号链接；列出文件、目录和符号链接；其他类型的
 文件被遗漏，无法读取的条目被跳过。 有效负载每个条目保存一条记录：一个类型字节
 （`f`文件，`d`目录，`l`符号链接），相对于`path`的路径，`/`分隔符为UTF-8（名称为
 不是UTF-8获取替换字符），以及一个NUL字节。 记录首先是深度，兄弟姐妹按照他们的字节顺序排列。
 名字。 结果是`{ count, truncated }`。 名为`.git`的条目和`exclude`中的名称跳过
 他们下面的一切。 `hidden`（默认为true）包括以`.`开头的名称（以及Windows的隐藏文件）。
 `gitignore`（默认为true）在git工作树中跳过`path`的`.gitignore`文件，其子目录和
-它的父母，`.git/info/exclude`和全局排除文件忽略，使用`fd`和ripgrep的`ignore`板条箱。 该
+它的父目录，`.git/info/exclude`和全局排除文件忽略，使用`fd`和ripgrep的`ignore` crate。 该
 列表在`maxEntries`（默认值为50 000）之外的第一个条目`truncated: true`停止，超出`maxBytes`的
 有效载荷（默认4MiB，最多帧限制少于64KiB），或在`timeoutMs`之后（默认10 000）。 一个丢失的`path`
 失败与`ENOENT`，与`ENOTDIR`的文件。
@@ -148,7 +148,7 @@ Windows守护进程之前，它回答`pty`与`ENOTSUP`。 `pi-env agent`的会�
 匹配是nucleo的（fzf的语法：用空格分隔的单词，`'exact`，`^prefix`，`suffix$`，`!not`），在路径上;
 对于一个没有`/`的普通单词，以单词命名的条目（也在扩展名之前）首先是最浅的文件夹
 其中的单词名称，然后是名称匹配良好的文件。 父路径包含每个单词的条目
-只按自己的名字排名。 领带去更便宜的条目，然后名字。 `marks`将UTF-16偏移列到`path`中
+只按自己的名字排名。 平局时优先较浅的条目，然后按名称排序。 `marks`将UTF-16偏移列到`path`中
 查询匹配的字符中，升序，用于突出显示：查询命名的目录，然后是其余的匹配
 在条目的名称中，当它的名称对它进行排名时，在它的路径中。 没有搜索的句柄失败
 `EBADF`。
@@ -165,13 +165,13 @@ argv阵列。 当它运行时，`event`帧`{ kind: "output", stream, skipped? }`
 调用者的提交，每个命令最多一个输出帧是未发送的，输出后跟的比窗口更多的是
 在下一个事件上替换为`skipped { bytes, newlines, endsWithNewline }`，它携带它之后的所有输出
 (`ShellOutputInfo.skipped`)。 结果是`{ exitCode, spillPath? }`;失败是代码为`timeout`或
-`aborted`(承载`spillPath`)、`shell_unavailable`、`spawn_error`或`unknown`(溢出故障)。
+`aborted`（携带 `spillPath`）、`shell_unavailable`、`spawn_error`或`unknown`(溢出故障)。
 
 `watch { targets, mode?, pollIntervalMs?, maxDirectories? }`在守护进程中运行Durable的`NodeFileWatcher`。 `targets`
-是`{ path, recursive, exclude: { hidden, names } }`。 一旦建立复盖，一个事件`{ kind: "ready", mode }`
-随后;然后`{ kind: "change", paths }`或`{ kind: "change", overflow: true, mode: "polling" }`（原生观看
+是`{ path, recursive, exclude: { hidden, names } }`。 一旦建立覆盖，一个事件`{ kind: "ready", mode }`
+随后;然后`{ kind: "change", paths }`或`{ kind: "change", overflow: true, mode: "polling" }`（原生监视
 失败），或`{ kind: "error", code, message }`，之后没有任何内容。 请求持续到取消。
-未能建立复盖范围是请求的错误。
+未能建立覆盖范围是请求的错误。
 
 `pty { argv?, cwd, env, inheritEnv, cols, rows }`在`cols`×`rows`单元格的新伪终端中运行程序
 (1到4096)，作为以终端作为其控制终端的新会话的领导者。 没有`argv`，它运行
@@ -179,7 +179,7 @@ argv阵列。 当它运行时，`event`帧`{ kind: "output", stream, skipped? }`
 环境构建为`exec`;在`env`中设置`TERM`。 一旦程序运行，一个事件`{ kind: "started", pid }`
 首先出现;然后`{ kind: "output" }`事件将终端的原始输出字节作为有效负载（未解码，不像
 `exec`)。 当超过4mb的输出未发送时,输出等待,就像一个完整的管道. 程序退出后，输出为
-收集，直到终端关闭或100毫秒通过没有输出;什么是留在其会话被杀死。 结果如何？
+收集，直到终端关闭或100毫秒通过没有输出;留在其会话中的内容会被杀死。 结果为
 为`{ exitCode }`。
 
 在Windows（特性`pty`）上，终端是微软控制台主机的伪控制台，与守护进程捆绑在一起
@@ -209,7 +209,7 @@ build）从提示符;不报告后台作业。 一旦终端结束，它与`EBADF`
 没有进程组，因此Windows守护进程无法从提示符中告诉作业：它总是回答`{ kind: "unknown" }`，并且
 客户端将终端视为可能忙（在杀死它之前询问）。
 
-## 保留终端机
+## 保留终端
 
 具有功能`keptPty`（在windows保留的终端之前发布的Windows守护进程省略它并回答这些操作
 使用`ENOTSUP`），终端的程序可以比连接更长，就像在`dtach`或`abduco`下一样：机器保留它，而不是连接。
@@ -253,7 +253,7 @@ build）从提示符;不报告后台作业。 一旦终端结束，它与`EBADF`
 通过它的结束。 一个程序结束的持有者，
 结束后24小时没有人自行关闭出口（`holder.rs`中的`ENDED_LIFETIME`）。
 
-### 持有人居住的地方
+### 持有者的存放位置
 
 每个持有者在私有运行时文件夹`<tmpdir>/pi-env-<user>`（`tmpdir`如`hello`）中有一个元数据文件，并且是
 通过它旁边的Unix套接字或在Windows上通过命名管道到达。 在Unix上，`<user>`是uid，文件夹是
@@ -297,10 +297,10 @@ Agent重新启动或升级结束其保留的终端。 在Windows上，一个守�
 会话（在Windows上，其作业对象及其父级运行时其外部的后代）被杀死：包装器
 如退出的`npx`不离开它开始运行的服务器。 在Unix上，一个进程移动到
 它自己的（`setsid`）已经离开它并继续运行。 在Windows上，程序启动挂起并运行，一旦它在其
-作业对象，因此它的子项不能离开作业，除了商店的PowerShell和
+作业对象，因此它的子项不能离开作业，除了 Microsoft Store 的 PowerShell 和
 WinGet，离开每一份工作。
 在无法设置作业的地方，程序无论如何都会运行，就像`exec`命令所做的那样，并且只有从它找到它的后代
-被杀，而不是那些父母已经离开的人。 一旦程序运行，一个事件`{ kind: "started", pid }`来
+被杀，而不包括那些父进程已经退出的进程。 一旦程序运行，一个事件`{ kind: "started", pid }`来
 首先;然后`{ kind: "output", stream }`事件携带`stdout`或`stderr`的原始字节作为有效负载（未解码，未解码
 译）。 当超过4mb的输出未发送时,输出等待,就像一个完整的管道. 程序退出后，输出
 被收集，直到两个管道关闭或100毫秒通过没有输出。 结果是`{ exitCode }`;无法启动的程序与`spawn_error`一起失败。
@@ -314,13 +314,13 @@ WinGet，离开每一份工作。
 ## 转发(只限Agent)
 
 通过特性`forwards`，`pi-env agent`的会话管理机器的端口转发：http服务在其
-`localhost`所有者到达在他们自己的半径起源。 它们存储在Agent的`forwards.json`和
-所有会议共享。 A正向为`{ id, port, name?, public, tag?, url?, publicUrl? }`:`id`为10随机
+`localhost`所有者到达在各自的 Radius 源。 它们存储在Agent的`forwards.json`和
+所有会话共享。 转发为`{ id, port, name?, public, tag?, url?, publicUrl? }`:`id`为10随机
 `[a-z0-9]`,`tag`的字符opener选择的任何JSON值,`url`(`https://fwd--<label>--<id>.<domain>`,when
 机产地`https://<label>.<domain>`已知）和`publicUrl`（`https://pub--<label>--<id>.<domain>`，仅
 对于公共转发）它的地址，没有尾随斜杠。
 
-| op的 | 字段 | 结果 |
+| 操作 | 字段 | 结果 |
 | --- | --- | --- |
 | `forwards` |  | `{ origin, forwards }`;`origin`是机器的原点或`null` |
 | `forwardSet` | `id?`, `port`, `name?`, `public?`, `tag?` | `{ forward }`。 使用`id`，更新转发（如果未知，则更新`ENOENT`）;没有，使用相同的`port`和JSON相等的`tag`更新转发（两个不存在计数相等），否则添加一个。 省略的字段保留其值;空白`name`将其清除。 `EINVAL`用于1到65535之外的端口，名称超过40个字符或带有控制字符，或第51个正向 |
