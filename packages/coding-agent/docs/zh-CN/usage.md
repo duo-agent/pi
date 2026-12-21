@@ -1,6 +1,6 @@
 # 在终端中使用 Pi
 
-在想工作的文件夹中运行 `pi`。Pi 使用该文件夹发现文件、指令和配置，并分组保存的会话。如果你还没有安装 Pi 或选择模型，请按照[快速开始](quickstart.md)。
+在想工作的文件夹中运行 `pi`。Pi 使用该文件夹发现文件、指令和配置，并用于对保存的会话进行分组。如果你还没有安装 Pi 或选择模型，请按照[快速开始](quickstart.md)。
 
 Pi 在加载项目资源之前可能会询问是否信任该工作文件夹。参见[项目信任](security.md#understand-project-trust)。
 
@@ -59,7 +59,7 @@ Windows Terminal 保留了一些 Alt 快捷键。Windows 上的替代方案请�
 - `/new` 开始新会话。
 - `/resume` 打开另一个已保存的会话。
 - `/name` 为当前会话指定一个容易识别的名称。
-- `/session` 显示其文件、ID、消息数量、令牌用量和费用。
+- `/session` 显示其文件、ID、消息数量、词元用量和费用。
 
 如果想在不丢失现有工作的情况下探索另一种方案，请使用 `/tree`、`/fork` 或 `/clone`。使用 `/compact` 减少发送给模型的对话历史。这些工作流请参见[会话与上下文](sessions.md)。
 
@@ -79,7 +79,7 @@ Windows Terminal 保留了一些 Alt 快捷键。Windows 上的替代方案请�
 
 按 `Ctrl+X` 或运行 `/copy` 复制最后一条助手响应。使用 `/export` 把会话保存为 HTML 或 JSONL。
 
-使用 `/share` 上传会话并获取查看链接。默认情况下，配置了 Radius 认证时会创建 Radius 制品，可见于你的 Radius 组织；否则 Pi 通过 GitHub CLI 创建私有的 GitHub gist。设置 [`sessionShareDestination`](settings.md#sessions-and-context) 可以强制指定任一目标。请先检查会话，因为它可能包含提示词、工具输出、文件内容以及对话中暴露的凭据。
+使用 `/share` 上传会话并获取查看链接。默认情况下，配置了 Radius 认证时会创建 Radius 产物，可见于你的 Radius 组织；否则 Pi 通过 GitHub CLI 创建私有的 GitHub gist。设置 [`sessionShareDestination`](settings.md#sessions-and-context) 可以强制指定任一目标。请先检查会话，因为它可能包含提示词、工具输出、文件内容以及对话中暴露的凭据。
 
 ## 调整终端
 
@@ -89,6 +89,6 @@ Windows Terminal 保留了一些 Alt 快捷键。Windows 上的替代方案请�
 
 ## 收集诊断信息
 
-排查终端渲染或对话状态问题时，请运行 `/debug`。Pi 会把渲染后的终端行和当前会话消息写入[代理目录](configuration.md#agent-directory)中的 `pi-debug.log`。
+排查终端渲染或对话状态问题时，请运行 `/debug`。Pi 会把渲染后的终端行和当前会话消息写入[agent 目录](configuration.md#agent-directory)中的 `pi-debug.log`。
 
 分享此文件前请先检查其内容。它可能包含提示词、模型响应、工具输出、文件内容和终端数据。

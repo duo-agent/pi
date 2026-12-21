@@ -41,7 +41,7 @@ llama serve
 大多数情况下不需要任何额外标志，因为默认值应当合理。高级用法可以参考以下可能有用的标志：
 
 - `-ngl all` 把所有层卸载到 GPU。省略它则使用自动 GPU 卸载。
-- `-c 32768` 以令牌为单位设置上下文大小。使用 `-c 0` 获得模型的完整上下文窗口，这可能需要多得多的内存。上下文在并行的服务器槽之间共享。
+- `-c 32768` 以词元为单位设置上下文大小。使用 `-c 0` 获得模型的完整上下文窗口，这可能需要多得多的内存。上下文在并行的服务器槽之间共享。
 - `--models-dir ~/models` 从自定义的本地目录发现 GGUF 文件。
 - `--models-max 0` 控制可以同时加载到内存中的模型数量。
 
@@ -126,13 +126,13 @@ Pi 通过路由器的 `/props` 从每个模型的聊天模板读取其思考支�
 决策模型回答关于 JSON 状态的带类型 `choice`、`bool` 和 `score` 问题，例如 TypeSafe 的 Jev 模型。模型通过 [`codemode`](cli.md#enable-codemode) 脚本访问它们，扩展通过 `ctx.modelRegistry.classify()` 访问；参见[使用决策模型](models.md#use-decision-models)。Pi 以两种方式在 `classifier` 模型类型下列出 llama.cpp 模型：
 
 - **决策模型**（如 [Julia-1、Laya、Kev、lev 和 OpenJev](https://huggingface.co/collections/ggml-org/decision-models-6abf80cca3c83f127060a769)）通过 llama.cpp 的 `/v1/systemone` 端点原生作答。它们只出现在 `classifier` 模型类型下，使用 `typesafe-system-one` API，不出现在 `/model` 中。
-- **聊天模型**也列在 `classifier` 模型类型下，使用相同的 ID 和 `llama-cpp-classify` API，后者按下文所述从下一个令牌的概率中读取答案。
+- **聊天模型**也列在 `classifier` 模型类型下，使用相同的 ID 和 `llama-cpp-classify` API，后者按下文所述从下一个词元的概率中读取答案。
 
 llama.cpp 0.6.0 及更高版本在路由器的模型列表中报告决策模型：其 `architecture.output_modalities` 包含 `decisions`。路由器无需加载模型即可从 GGUF 元数据读取此信息，因此 Pi 也能识别未加载和休眠的决策模型。较旧的 llama.cpp 构建不报告此信息，Pi 会把它们的决策模型列为聊天模型。
 
 ### 将聊天模型用作分类器
 
-模型不生成答案。每个问题变成一个聊天提示词：状态、请求中的每个问题、再次状态，然后是带有单令牌标签答案的问题。标签对 choice 是字母（最多 62 个选项），对 bool 是 `Yes`/`No`，对 score 是数字（最多 10 个级别）。状态的第二份副本在问题可见时读取，这在小型模型的 JevBench 上提高了准确率。Pi 读取标签作为下一个令牌的概率并将其归一化。choice 返回每个选项的概率和 `(n * peak - 1) / (n - 1)` 的置信度；score 返回期望级别。
+模型不生成答案。每个问题变成一个聊天提示词：状态、请求中的每个问题、再次状态，然后是带有单词元标签答案的问题。标签对 choice 是字母（最多 62 个选项），对 bool 是 `Yes`/`No`，对 score 是数字（最多 10 个级别）。状态的第二份副本在问题可见时读取，这在小型模型的 JevBench 上提高了准确率。Pi 读取标签作为下一个词元的概率并将其归一化。choice 返回每个选项的概率和 `(n * peak - 1) / (n - 1)` 的置信度；score 返回期望级别。
 
 - 原始标签概率通常过度自信。每个请求的 `temperature` 选项在归一化之前除以标签对数几率；大于 1 的值会软化分布。它不改变任何答案。
 - 问题逐个运行。最后一个问题之前的内容对所有问题都相同，因此服务器的提示词缓存只评估一次。状态出现两次，因此需要两倍其大小的上下文。

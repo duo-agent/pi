@@ -87,7 +87,7 @@ docker run --rm -it \
 
 ### 使用 Claude Pro 或 Max 令牌
 
-在装有 Claude Code 的机器上用 `claude setup-token` 生成令牌。如果已经配置了 `anthropic` 密钥，请先移除它，以免代理在承载令牌之外额外添加 API 密钥头：
+在装有 Claude Code 的机器上用 `claude setup-token` 生成令牌。如果已经配置了 `anthropic` 密钥，请先移除它，以免代理在 Bearer 令牌之外额外添加 API 密钥头：
 
 ```bash
 sbx secret rm anthropic

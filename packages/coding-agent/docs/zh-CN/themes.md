@@ -58,9 +58,9 @@ pi --use-theme light/dark
 
 ## 创建自定义主题
 
-复制一个[内置主题](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/src/modes/interactive/theme)，或创建符合[架构](https://pi.dev/schemas/theme.schema.json)的新 JSON 文件。内置主题使用 OKHSL 颜色，并为多个角色共用的颜色定义变量，因此你可以直接调整色相、饱和度或明度。
+复制一个[内置主题](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/src/modes/interactive/theme)，或创建符合 [schema](https://pi.dev/schemas/theme.schema.json) 的新 JSON 文件。内置主题使用 OKHSL 颜色，并为多个角色共用的颜色定义变量，因此你可以直接调整色相、饱和度或明度。
 
-1. 将文件保存为 `<agent-dir>/themes/my-theme.json`。代理目录默认为 `~/.pi/agent`。
+1. 将文件保存为 `<agent-dir>/themes/my-theme.json`。agent 目录默认为 `~/.pi/agent`。
 2. 将其 `name` 设为 `my-theme`。
 3. 修改 `vars` 和 `colors` 中的值。
 4. 通过 `/settings` 选择 `my-theme`。
@@ -71,14 +71,14 @@ pi --use-theme light/dark
 
 | 属性 | 必填 | 职责 |
 |---|---|---|
-| `$schema` | 否 | 启用针对 Pi 发布架构的编辑器校验和补全。 |
+| `$schema` | 否 | 启用针对 Pi 发布 schema 的编辑器校验和补全。 |
 | `name` | 是 | 在选择器和设置中标识主题。必须唯一，不能包含 `/`，也不能是 `system`。 |
 | `appearance` | 否 | `"dark"` 或 `"light"`：主题所针对的背景。省略时 Pi 从主题颜色检测。 |
 | `vars` | 否 | 定义可复用的颜色值。变量可以引用其他变量。 |
-| `colors` | 是 | 为终端界面角色分配颜色。架构中定义了必填和可选角色。 |
+| `colors` | 是 | 为终端界面角色分配颜色。schema 中定义了必填和可选角色。 |
 | `export` | 否 | 覆盖 HTML 导出中的页面和面板背景。 |
 
-主题对象是严格的：只接受文档中列出的顶层字段和颜色令牌。可复用的自定义颜色应定义在 `vars` 下；`colors` 或 `export` 下的自定义键以及额外的顶层元数据都会被拒绝。
+主题对象是严格的：只接受文档中列出的顶层字段和颜色 token。可复用的自定义颜色应定义在 `vars` 下；`colors` 或 `export` 下的自定义键以及额外的顶层元数据都会被拒绝。
 
 颜色可以用六种形式书写：
 
@@ -95,13 +95,13 @@ pi --use-theme light/dark
 
 Pi 解析链式变量引用。缺失变量或循环引用会使主题无效。Pi 在可用时使用真彩色，将 OKLCH 映射到 sRGB 色域，并为 256 色终端近似颜色。HTML 导出会把 OKHSL 值转换为十六进制，因为 CSS 不支持它们。如果颜色与源值不同，请检查终端的真彩色检测和对比度设置。参见[配置终端](terminal-setup.md#override-detected-capabilities)。
 
-精确属性、必需颜色和可接受值类型请使用[主题 JSON 架构](https://pi.dev/schemas/theme.schema.json)。
+精确属性、必需颜色和可接受值类型请使用[主题 JSON schema](https://pi.dev/schemas/theme.schema.json)。
 
 Pi 会在启动和 `/reload` 时报告无效的主题文件。
 
 ## 找到要更改的颜色
 
-主题颜色描述的是界面角色，而不是单个组件。使用以下分组来找到架构中的相关部分：
+主题颜色描述的是界面角色，而不是单个组件。使用以下分组来找到 schema 中的相关部分：
 
 | 区域 | 颜色名称 |
 |---|---|
@@ -115,7 +115,7 @@ Pi 会在启动和 `/reload` 时报告无效的主题文件。
 | 编辑器模式 | `thinking*`、`bashMode` |
 | HTML 导出 | `export.pageBg`、`export.cardBg`、`export.infoBg` |
 
-架构是格式参考。内置主题提供了完整的值，可以复制并调整。
+schema 是格式参考。内置主题提供了完整的值，可以复制并调整。
 
 有五个颜色是可选的，省略时继承另一个颜色：
 

@@ -31,7 +31,7 @@ git diff | pi --print "Review this change"
 pi --mode json "Inspect this repository" > events.jsonl
 ```
 
-当 stdin 和 stdout 是终端时，Pi 打开终端 UI，除非 `--print`、`--mode json` 或 `--mode rpc` 选择其他界面。当任一流传被重定向且未选择 JSON 或 RPC 模式时，Pi 使用 print 模式。交互式、print、JSON、RPC 和 SDK 集成之间的选择请参见 [CLI 集成](cli-integration.md)。
+当 stdin 和 stdout 是终端时，Pi 打开终端 UI，除非 `--print`、`--mode json` 或 `--mode rpc` 选择其他界面。当任一流被重定向且未选择 JSON 或 RPC 模式时，Pi 使用 print 模式。交互式、print、JSON、RPC 和 SDK 集成之间的选择请参见 [CLI 集成](cli-integration.md)。
 
 | 输入 | 行为 |
 |---|---|

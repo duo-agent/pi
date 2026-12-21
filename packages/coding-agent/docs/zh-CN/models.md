@@ -111,7 +111,7 @@ Pi 直接与 llama.cpp 路由器集成。路由器发现 GGUF 文件并按需加
 
 <a id="prompt-cache-lifetimes"></a>
 
-使用 `promptCache` 声明模型提供方在 `short` 或 `long` 保留层级上尽力而为的缓存生命周期（秒）：
+使用 `promptCache` 声明模型提供方在 `short` 或 `long` 保留层级上尽力维持的缓存生命周期（秒）：
 
 ```json
 { "id": "claude-sonnet-5", "promptCache": { "short": 300, "long": 3600 } }
@@ -183,7 +183,7 @@ Pi 先限制不受支持的思考级别，然后依次合并模型 `samplingPara
 
 [llama.cpp 路由器](llama-cpp.md#classification)上的聊天模型也会列在 `classifier` 模型类型下。
 
-OpenAI 的 Decisions API 需要 API 密钥。使用 ChatGPT 凭据登录无法用于它，因此当 `openai` 通过 `/login` 登录时，即使设置了 `OPENAI_API_KEY`，`gpt-6-luna` 也不会列为可用；请退出 `openai` 以使用密钥。该 API 拒绝超过 922K 令牌的输入，但运行超过约五秒的请求（目前约为超过 600K 输入令牌）会因网关超时而失败。
+OpenAI 的 Decisions API 需要 API 密钥。使用 ChatGPT 凭据登录无法用于它，因此当 `openai` 通过 `/login` 登录时，即使设置了 `OPENAI_API_KEY`，`gpt-6-luna` 也不会列为可用；请退出 `openai` 以使用密钥。该 API 拒绝超过 922K 词元的输入，但运行超过约五秒的请求（目前约为超过 600K 输入词元）会因网关超时而失败。
 
 账户可以使用哪些 GitHub Copilot 决策模型取决于其计划：Microsoft-Decision-1 仅限 Business 和 Enterprise，并且组织可以关闭模型。通过 `/login` 时，pi 只列出账户 Copilot 模型目录中的决策模型。通过 `COPILOT_GITHUB_TOKEN` 时，两者都会列出。
 
@@ -210,7 +210,7 @@ return result.answers;
 
 每个 System One 服务以其自身的请求格式接收图片，由模型的 `compat.imageInput` 设置。内置模型已设置它，因此覆盖提供方的 `baseUrl` 会保留它。代理其他服务决策模型的自定义提供方需在 `models.json` 的提供方级 `compat` 中设置它（参见 [System One 兼容性](models-configuration.md#typesafe-system-one)）。尤其是 OpenRouter 会以 TypeSafe 的格式应答而不报错，但会丢弃图片。
 
-当服务报告令牌数时（所有 System One 服务都会），`result.usage` 携带它们及其费用。Pi 将脚本的 `classify()` 调用用量添加到 `codemode` 工具结果，因此它计入页脚和 `/session` 中的会话费用。费用使用模型的目录价格；没有目录价格的模型（例如 TypeSafe 直接的 `jev-latest`）报告令牌但不计费用。
+当服务报告词元数时（所有 System One 服务都会），`result.usage` 携带它们及其费用。Pi 将脚本的 `classify()` 调用用量添加到 `codemode` 工具结果，因此它计入页脚和 `/session` 中的会话费用。费用使用模型的目录价格；没有目录价格的模型（例如 TypeSafe 直接的 `jev-latest`）报告词元但不计费用。
 
 扩展通过 `ctx.modelRegistry.classify()` 调用决策模型，无需 codemode。[虚拟模型](virtual-models.md#route-requests)可以使用它们来路由请求；参见 `jev-router.ts` 示例。
 

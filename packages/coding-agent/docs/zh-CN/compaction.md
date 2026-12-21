@@ -38,7 +38,7 @@ Pi 有两种摘要机制：
 contextTokens > contextWindow - reserveTokens
 ```
 
-默认情况下，`reserveTokens` 为 16384 个令牌（可在 `~/.pi/agent/settings.json` 或 `<project-dir>/.pi/settings.json` 中配置）。它只决定压缩何时开始。摘要请求使用模型的输出限制，必要时减小以使输入和输出适配上下文窗口。
+默认情况下，`reserveTokens` 为 16384 个词元（可在 `~/.pi/agent/settings.json` 或 `<project-dir>/.pi/settings.json` 中配置）。它只决定压缩何时开始。摘要请求使用模型的输出限制，必要时减小以使输入和输出适配上下文窗口。
 
 在多轮智能体运行期间，Pi 在工具完成且其结果被追加之后、开始下一条助手响应之前检查规范的投影上下文。如果越过阈值，Pi 在 `prepareNextTurn` 期间压缩，然后在 `turn_start` 之前执行现有的追赶式引导轮询。当完成的工具批次终止运行且没有排队消息需要另一次响应时，它会跳过此轮间检查。Pi 还会在新用户提示词之前检查，并在低层运行结束后执行最终尝试的溢出恢复。
 
@@ -50,7 +50,7 @@ contextTokens > contextWindow - reserveTokens
 
 ### 如何工作
 
-1. **找到切点**：在已最终确定的会话投影中向后遍历，累积令牌估计，直到达到 `keepRecentTokens`（默认 20k，可在 `~/.pi/agent/settings.json` 或 `<project-dir>/.pi/settings.json` 中配置）
+1. **找到切点**：在已最终确定的会话投影中向后遍历，累积词元估计，直到达到 `keepRecentTokens`（默认 20k，可在 `~/.pi/agent/settings.json` 或 `<project-dir>/.pi/settings.json` 中配置）
 2. **提取消息**：从上一个保留边界（或会话开始）到切点收集投影消息
 3. **生成摘要**：调用 LLM 以结构化格式摘要，存在先前摘要时将其作为迭代上下文传入
 4. **追加条目**：保存带摘要和 `firstKeptEntryId` 的 `CompactionEntry`
@@ -88,7 +88,7 @@ What the LLM sees:
     prompt   from cmp          messages from firstKeptEntryId
 ```
 
-重复压缩时，被摘要的范围从上次压缩的保留边界（`firstKeptEntryId`）开始，而不是从压缩条目本身开始；如果在路径中找不到该保留条目，则回退到上次压缩之后的条目。不保留任何条目的压缩会将自己的 ID 记录为 `firstKeptEntryId`；重复压缩从该条目之后开始。这通过把在较早压缩中幸存的消息也纳入下一次摘要遍历，从而保留它们。Pi 还会在写入新的 `CompactionEntry` 之前从重建的、经过上下文编辑的会话投影重新计算 `tokensBefore`，因此令牌数反映被替换的实际压缩前上下文。被省略的原始条目仍保持存储，但不影响切点选择、摘要、检查点或令牌估计。
+重复压缩时，被摘要的范围从上次压缩的保留边界（`firstKeptEntryId`）开始，而不是从压缩条目本身开始；如果在路径中找不到该保留条目，则回退到上次压缩之后的条目。不保留任何条目的压缩会将自己的 ID 记录为 `firstKeptEntryId`；重复压缩从该条目之后开始。这通过把在较早压缩中幸存的消息也纳入下一次摘要遍历，从而保留它们。Pi 还会在写入新的 `CompactionEntry` 之前从重建的、经过上下文编辑的会话投影重新计算 `tokensBefore`，因此词元数反映被替换的实际压缩前上下文。被省略的原始条目仍保持存储，但不影响切点选择、摘要、检查点或词元估计。
 
 <a id="overflow-and-length-recovery-ordering"></a>
 
@@ -198,7 +198,7 @@ interface CompactionDetails {
 
 1. **找到公共祖先**：旧位置和新位置共享的最深节点
 2. **收集条目**：从旧叶子走回公共祖先
-3. **按预算准备**：包含不超过令牌预算的消息（最新优先）
+3. **按预算准备**：包含不超过词元预算的消息（最新优先）
 4. **生成摘要**：以结构化格式调用 LLM
 5. **追加条目**：在导航点保存 `BranchSummaryEntry`
 
@@ -318,7 +318,7 @@ path/to/changed.ts
 
 思考块会被省略。模型提供方返回真实推理的摘要，而重放的思考通常不属于模型的实时上下文，因此包含它可能使摘要请求大于被摘要的上下文。
 
-工具结果在序列化期间被截断为 2000 个字符。超过该限制的内容被替换为指示截断了多少字符的标记。这使摘要请求保持在合理的令牌预算内，因为工具结果（尤其是来自 `read` 和 `bash` 的）通常是上下文大小的最大贡献者。
+工具结果在序列化期间被截断为 2000 个字符。超过该限制的内容被替换为指示截断了多少字符的标记。这使摘要请求保持在合理的词元预算内，因为工具结果（尤其是来自 `read` 和 `bash` 的）通常是上下文大小的最大贡献者。
 
 <a id="custom-summarization-via-extensions"></a>
 
@@ -473,8 +473,8 @@ pi.on("session_before_tree", async (event, ctx) => {
 | 设置 | 默认值 | 说明 |
 |---------|---------|-------------|
 | `enabled` | `true` | 启用自动压缩 |
-| `reserveTokens` | `16384` | 低于此空闲上下文令牌数时开始自动压缩 |
-| `keepRecentTokens` | `20000` | 保留（不摘要）的近期令牌数 |
+| `reserveTokens` | `16384` | 剩余上下文词元数低于此值时开始自动压缩 |
+| `keepRecentTokens` | `20000` | 保留（不摘要）的近期词元数 |
 
 用 `"enabled": false` 禁用自动压缩。你仍可以用 `/compact` 手动压缩。
 
@@ -482,7 +482,7 @@ pi.on("session_before_tree", async (event, ctx) => {
 
 ### 每模型覆盖
 
-使用 `compaction.modelOverrides` 为不同模型调整令牌预算：
+使用 `compaction.modelOverrides` 为不同模型调整词元预算：
 
 ```json
 {
@@ -498,9 +498,9 @@ pi.on("session_before_tree", async (event, ctx) => {
 }
 ```
 
-对于具有 1M 上下文窗口的模型，此覆盖在超过 600K 令牌时触发压缩，并保留普通的 20000 个近期令牌。其他模型保留普通的 16384 令牌预留。
+对于具有 1M 上下文窗口的模型，此覆盖在超过 600K 词元时触发压缩，并保留普通的 20000 个近期词元。其他模型保留普通的 16384 词元预留。
 
-键是精确、区分大小写的 `provider/modelId` 值，包括模型 ID 中的任何斜杠。每个 `reserveTokens` 和 `keepRecentTokens` 值独立地从模型覆盖回退到普通设置再到内置默认值。值必须是非负安全整数。匹配模型覆盖中的无效值在读取时产生错误；只有省略的字段回退到普通设置。模型覆盖条目必须是对象。普通的无效令牌设置在读取时产生错误，即使活动模型有有效的覆盖。只有省略的普通值使用内置默认值。`enabled` 保持全局，而非特定于模型。
+键是精确、区分大小写的 `provider/modelId` 值，包括模型 ID 中的任何斜杠。每个 `reserveTokens` 和 `keepRecentTokens` 值独立地从模型覆盖回退到普通设置再到内置默认值。值必须是非负安全整数。匹配模型覆盖中的无效值在读取时产生错误；只有省略的字段回退到普通设置。模型覆盖条目必须是对象。普通的无效词元设置在读取时产生错误，即使活动模型有有效的覆盖。只有省略的普通值使用内置默认值。`enabled` 保持全局，而非特定于模型。
 
 这些解析后的值用于手动压缩、所有自动阈值检查、溢出恢复和扩展可见的 `preparation.settings`。模型切换影响后续检查和压缩，而不更改普通设置。已在进行中的压缩使用为该操作捕获的模型和设置。分支摘要设置不受影响。
 

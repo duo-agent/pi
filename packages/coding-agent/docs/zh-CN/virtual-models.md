@@ -111,6 +111,6 @@ pi.registerVirtualModel<{ phase: "plan" | "build" }>({
 
 对话记录已经记录了选择和每个分发出去的模型，`ctx.sessionManager.getBranch()` 暴露了这两者。
 
-路由器可以通过 `ctx.modelRegistry` 调用其他模型，例如使用 `ctx.modelRegistry.findOfType("classifier", provider, id)` 找到分类器模型后调用 `ctx.modelRegistry.classify()`。该调用会在这轮首个令牌之前增加延迟。
+路由器可以通过 `ctx.modelRegistry` 调用其他模型，例如使用 `ctx.modelRegistry.findOfType("classifier", provider, id)` 找到分类器模型后调用 `ctx.modelRegistry.classify()`。该调用会在这轮首个词元之前增加延迟。
 
 完整的路由器示例请参见 [`jev-router.ts`](../../examples/extensions/jev-router.ts)。它先在由 Jev 分类器选择的强 OpenAI Codex 模型上做计划，让该模型进行首次编辑，然后切换一次到更便宜的模型，接受一次提示词缓存未命中。它把阶段保存为路由器状态。

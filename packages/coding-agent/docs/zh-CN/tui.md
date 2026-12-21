@@ -171,7 +171,7 @@ return new Text(
 );
 ```
 
-样式颜色可以是语义主题令牌或具体的 `Color`。前景令牌可作为 `fg` 接受，背景令牌可作为 `bg` 接受；要在另一位置使用令牌的颜色，请传入其具体颜色，例如 `{ fg: theme.colors.userMessageBg }`。通过 `theme.colors` 访问具体颜色，需要颜色运算时使用 `@earendil-works/pi-tui` 的 `mixColors()` 等工具。主题设为终端默认的令牌使用终端自身的颜色渲染；`theme.colors` 报告终端为其宣布的颜色，若未宣布则报告猜测值。使用 `theme.appearance`（`"dark"` 或 `"light"`）来决定例如是提亮还是加深颜色。Pi 根据终端能力把结果转换为真彩色或 256 色输出。主题令牌每个主题只转换一次；尽可能在渲染路径之外计算具体颜色。
+样式颜色可以是语义主题 token 或具体的 `Color`。前景 token 可作为 `fg` 接受，背景 token 可作为 `bg` 接受；要在另一位置使用 token 的颜色，请传入其具体颜色，例如 `{ fg: theme.colors.userMessageBg }`。通过 `theme.colors` 访问具体颜色，需要颜色运算时使用 `@earendil-works/pi-tui` 的 `mixColors()` 等工具。主题设为终端默认的 token 使用终端自身的颜色渲染；`theme.colors` 报告终端为其宣布的颜色，若未宣布则报告猜测值。使用 `theme.appearance`（`"dark"` 或 `"light"`）来决定例如是提亮还是加深颜色。Pi 根据终端能力把结果转换为真彩色或 256 色输出。主题 token 每个主题只转换一次；尽可能在渲染路径之外计算具体颜色。
 
 现有的 `theme.fg()` 和 `theme.bg()` 辅助函数仍可用于应用单个语义颜色。
 

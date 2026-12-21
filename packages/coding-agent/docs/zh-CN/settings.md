@@ -1,6 +1,6 @@
 # 设置参考
 
-本参考列出用户可配置的设置及其类型、默认值和用途。项目设置覆盖代理目录设置。资源列表会合并。文件位置和信任行为请参见[配置](configuration.md)。
+本参考列出用户可配置的设置及其类型、默认值和用途。项目设置覆盖 agent 目录设置。资源列表会合并。文件位置和信任行为请参见[配置](configuration.md)。
 
 在 `settings.json` 中添加 `"$schema": "https://pi.dev/schemas/settings.schema.json"` 以启用编辑器校验和补全。
 
@@ -16,14 +16,14 @@
 | `defaultModel` | string | 自动 | 启动时的模型 ID。 |
 | `defaultThinkingLevel` | `"off" \| "minimal" \| "low" \| "medium" \| "high" \| "xhigh" \| "max"` | `"medium"` | 启动时的思考级别。 |
 | `modelThinkingLevels` | object | 无 | 按键为精确 `provider/modelId` 的每模型启动思考级别。 |
-| `thinkingBudgets` | object | 内置预算 | `minimal`、`low`、`medium` 和 `high` 思考级别的令牌预算。 |
+| `thinkingBudgets` | object | 内置预算 | `minimal`、`low`、`medium` 和 `high` 思考级别的词元预算。 |
 | `enabledModels` | `string[]` | 所有可用模型 | 用于启动选择和模型循环的模型模式。格式与 `--models` 相同。 |
 | `hideThinkingBlock` | boolean | `false` | 在对话记录中隐藏思考块。 |
 | `notices.cacheMisses` | boolean | `false` | 当响应重新计费提示词缓存的相当大一部分时显示通知，例如模型切换或空闲间隔之后。 |
 | `notices.cacheWarming` | boolean | `false` | 显示缓存预热请求的费用。 |
 | `notices.compactionCosts` | boolean | `false` | 显示压缩和分支摘要的费用。 |
 | `notices.reasoningDrops` | boolean | `false` | 当模型提供方从请求中丢弃推理项时显示通知，例如 OpenAI 推理项在前缀不匹配后或 Anthropic 思考块在恢复期间。 |
-| `cacheWarming` | `"off" \| "streaming" \| "idle"` | `"idle"` | 在活动运行期间保持符合条件的提供方提示词缓存温暖；为 `"idle"` 时，还在运行之间最多保持 30 分钟。`"streaming"` 仅在活动运行期间预热。仅限全局设置。 |
+| `cacheWarming` | `"off" \| "streaming" \| "idle"` | `"idle"` | 在活动运行期间保持符合条件的提供方提示词缓存处于热状态；为 `"idle"` 时，还在运行之间最多保持 30 分钟。`"streaming"` 仅在活动运行期间预热。仅限全局设置。 |
 
 只有在模型声明了缓存生命周期且 Pi 估计可避免的缓存未命中费用至少为 $0.05 时才运行缓存预热。刷新用量计入会话总计，但不进入模型上下文。`/session` 显示下一次决定；扩展可以通过 `cache_warming_decision` 覆盖它。参见[提示词缓存生命周期](models.md#prompt-cache-lifetimes)。
 
@@ -38,7 +38,7 @@
 | `externalEditor` | string | `$VISUAL`、`$EDITOR`，然后平台默认值 | 外部编辑器键位绑定所打开的命令。 |
 | `doubleEscapeAction` | `"tree" \| "fork" \| "none"` | `"tree"` | 编辑器为空时双击 Escape 的动作。 |
 | `treeFilterMode` | `"default" \| "no-tools" \| "user-only" \| "labeled-only" \| "all"` | `"default"` | `/tree` 使用的初始过滤器。 |
-| `defaultProjectTrust` | `"ask" \| "always" \| "never"` | `"ask"` | 回退的项目信任行为。**只能在代理目录设置中设置。** |
+| `defaultProjectTrust` | `"ask" \| "always" \| "never"` | `"ask"` | 回退的项目信任行为。**只能在 agent 目录设置中设置。** |
 
 <a id="tools"></a>
 
@@ -48,7 +48,7 @@
 |---|---|---|---|
 | `defaultTools` | `string[]` | `read`、`bash`、`edit`、`write` | 启动时启用的工具。普通名称替换默认值；`+name` 添加工具，`-name` 移除工具。空数组禁用所有内置工具，但不禁用扩展或 SDK 工具。 |
 | `codemode.mode` | `"on"` \| `"only"` | `"on"` | `codemode` 工具激活时如何呈现工具。`on`：已声明的工具在描述后附加从脚本调用它们的说明，且 `codemode` 提示词段落只列出未声明的工具。`only`：该段落还列出活动的内置和扩展工具及其声明，且它们对模型隐藏，因此模型通过 `codemode` 访问它们。 |
-| `codemode.inlineBudget` | number | `0` | `codemode` 提示词段落可用于工具声明的估计令牌数（字符数 / 4）。放不下的工具只给出名称，或只列出其命名空间，脚本用 `api()` 查找它们的 API。 |
+| `codemode.inlineBudget` | number | `0` | `codemode` 提示词段落可用于工具声明的估计词元数（字符数 / 4）。放不下的工具只给出名称，或只列出其命名空间，脚本用 `api()` 查找它们的 API。 |
 
 可用的内置工具为 `read`、`bash`、`powershell`、`edit`、`write`、`grep`、`find` 和 `ls`。`defaultTools` 也可以指定 `codemode` 和 `tool_search`（由内置扩展以未激活状态注册），以及其他以未激活状态注册的扩展工具。
 
@@ -82,13 +82,13 @@ CLI 工具选项为单次调用覆盖此设置。只含 `+name` 和 `-name` 条�
 | 设置 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `compaction.enabled` | boolean | `true` | 启用自动压缩。 |
-| `compaction.reserveTokens` | number | `16384` | 低于此空闲上下文令牌数时开始自动压缩。 |
-| `compaction.keepRecentTokens` | number | `20000` | 不做摘要而保留的近期令牌数。 |
-| `compaction.modelOverrides` | object | 无 | 按键为精确 `provider/modelId` 的每模型令牌设置。 |
+| `compaction.reserveTokens` | number | `16384` | 剩余上下文词元数低于此值时开始自动压缩。 |
+| `compaction.keepRecentTokens` | number | `20000` | 不做摘要而保留的近期词元数。 |
+| `compaction.modelOverrides` | object | 无 | 按键为精确 `provider/modelId` 的每模型词元设置。 |
 
 <a id="per-model-compaction-overrides"></a>
 
-压缩令牌值必须是非负安全整数。每个值独立地从匹配的模型覆盖解析，然后是普通压缩设置，最后是内置默认值。项目对象和用户对象在模型查找之前合并。
+压缩词元值必须是非负安全整数。每个值独立地从匹配的模型覆盖解析，然后是普通压缩设置，最后是内置默认值。项目对象和用户对象在模型查找之前合并。
 
 触发、摘要和校验行为请参见[压缩参考](compaction.md)。
 
@@ -96,7 +96,7 @@ CLI 工具选项为单次调用覆盖此设置。只含 `+name` 和 `-name` 条�
 
 | 设置 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `branchSummary.reserveTokens` | number | `16384` | 摘要分支历史时保留的令牌数。 |
+| `branchSummary.reserveTokens` | number | `16384` | 总结分支历史时预留的词元数。 |
 | `branchSummary.skipPrompt` | boolean | `false` | 跳过分支摘要提示词，默认为不生成摘要。 |
 
 <a id="terminal-and-display"></a>
@@ -136,7 +136,7 @@ CLI 工具选项为单次调用覆盖此设置。只含 `+name` 和 `-name` 条�
 | 设置 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `transport` | `"auto" \| "sse" \| "websocket" \| "websocket-cached"` | `"auto"` | 对支持多种传输的 AI 模型提供方的首选传输方式。 |
-| `httpProxy` | string | 无 | 作为 `HTTP_PROXY` 和 `HTTPS_PROXY` 应用于 Pi 管理的 HTTP 客户端的代理 URL。**只能在代理目录设置中设置。** |
+| `httpProxy` | string | 无 | 作为 `HTTP_PROXY` 和 `HTTPS_PROXY` 应用于 Pi 管理的 HTTP 客户端的代理 URL。**只能在 agent 目录设置中设置。** |
 | `httpIdleTimeoutMs` | number \| `"disabled"` | `300000` | HTTP 头和正文空闲超时，单位为毫秒。设为 `0` 或 `"disabled"` 以禁用。 |
 | `websocketConnectTimeoutMs` | number \| `"disabled"` | `15000` | WebSocket 连接超时，单位为毫秒。设为 `0` 或 `"disabled"` 以禁用。 |
 | `retry.enabled` | boolean | `true` | 为临时失败启用智能体级自动重试。 |
@@ -158,7 +158,7 @@ CLI 工具选项为单次调用覆盖此设置。只含 `+name` 和 `-name` 条�
 | `shellPath` | string | 平台默认值 | 自定义 shell 可执行文件路径。支持前导 `~`。 |
 | `shellCommandPrefix` | string | 无 | 前置到每条 shell 命令的前缀。 |
 | `npmCommand` | `string[]` | `npm` | 用于 npm 包查找和安装的命令及参数。 |
-| `selfUpdateCommand` | `string[]` | 无 | `pi update` 用于更新 Pi 本身的命令及参数，支持 `{packageName}`、`{version}` 和 `{installSpec}` 占位符。`PI_SELF_UPDATE_COMMAND` 优先。**只能在代理目录设置中设置。** 参见[自定义更新命令](cli.md#custom-update-command)。 |
+| `selfUpdateCommand` | `string[]` | 无 | `pi update` 用于更新 Pi 本身的命令及参数，支持 `{packageName}`、`{version}` 和 `{installSpec}` 占位符。`PI_SELF_UPDATE_COMMAND` 优先。**只能在 agent 目录设置中设置。** 参见[自定义更新命令](cli.md#custom-update-command)。 |
 
 shell 设置请参见 [Shell 别名](shell-aliases.md)，包管理器行为请参见 [Pi 包](packages.md)。
 
@@ -166,7 +166,7 @@ shell 设置请参见 [Shell 别名](shell-aliases.md)，包管理器行为请�
 
 ## 资源
 
-用户设置中的资源路径从代理目录解析。项目设置中的路径从项目的 `.pi` 目录解析。支持绝对路径和 `~`。
+用户设置中的资源路径从 agent 目录解析。项目设置中的路径从项目的 `.pi` 目录解析。支持绝对路径和 `~`。
 
 | 设置 | 类型 | 默认值 | 说明 |
 |---|---|---|---|

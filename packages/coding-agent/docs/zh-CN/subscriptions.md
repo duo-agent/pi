@@ -59,7 +59,7 @@ ChatGPT Business 工作区有自己的用量限额；达到限额时，请让工
 
 ### GitHub Copilot
 
-运行 `/login github-copilot`。Pi 会询问 GitHub Enterprise 域名（使用 github.com 时留空），然后显示一个需要在 GitHub 输入 的代码。模型列表取决于你的 Copilot 套餐包含的内容。
+运行 `/login github-copilot`。Pi 会询问 GitHub Enterprise 域名（使用 github.com 时留空），然后显示一个需要在 GitHub 输入的代码。模型列表取决于你的 Copilot 套餐包含的内容。
 
 <a id="google-ai-ultra-plan"></a>
 

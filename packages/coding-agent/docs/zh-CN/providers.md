@@ -5,7 +5,7 @@
 - 通过 OAuth 支持的浏览器或设备流程登录。
 - 提供 API 密钥。
 
-使用 `/login [provider]` 查看各提供方支持的方式。Amazon Bedrock 和 Google Vertex AI 还可以使用环境云凭据。
+使用 `/login [provider]` 查看各提供方支持的方式。Amazon Bedrock 和 Google Vertex AI 还可以使用环境中的云凭据。
 
 要使用你已经付费的套餐，请参见[订阅](subscriptions.md)。
 
@@ -72,9 +72,9 @@ pi
 | Xiaomi MiMo Token Plan（阿姆斯特丹） | `XIAOMI_TOKEN_PLAN_AMS_API_KEY` |
 | Xiaomi MiMo Token Plan（新加坡） | `XIAOMI_TOKEN_PLAN_SGP_API_KEY` |
 
-Anthropic 还将 `ANTHROPIC_OAUTH_TOKEN` 识别为 API 凭据，将 `ANTHROPIC_AUTH_TOKEN` 识别为承载认证。
+Anthropic 还将 `ANTHROPIC_OAUTH_TOKEN` 识别为 API 凭据，将 `ANTHROPIC_AUTH_TOKEN` 识别为 Bearer 认证。
 
-未设置密钥或令牌时，如果同时设置了 `ANTHROPIC_FEDERATION_RULE_ID`、`ANTHROPIC_ORGANIZATION_ID` 和 `ANTHROPIC_IDENTITY_TOKEN_FILE`，Anthropic 会使用工作负载身份联合：Anthropic SDK 用身份令牌换取短期访问令牌并自行刷新（会重新读取身份令牌文件，因此长时间会话期间请保持该文件较新）。设置后，`ANTHROPIC_SERVICE_ACCOUNT_ID` 和 `ANTHROPIC_WORKSPACE_ID` 会被透传。
+未设置密钥或令牌时，如果同时设置了 `ANTHROPIC_FEDERATION_RULE_ID`、`ANTHROPIC_ORGANIZATION_ID` 和 `ANTHROPIC_IDENTITY_TOKEN_FILE`，Anthropic 会使用工作负载身份联合：Anthropic SDK 用身份令牌换取短期访问令牌并自行刷新（会重新读取身份令牌文件，因此长时间会话期间请确保该文件保持最新）。设置后，`ANTHROPIC_SERVICE_ACCOUNT_ID` 和 `ANTHROPIC_WORKSPACE_ID` 会被透传。
 
 ## 从命令加载 API 密钥
 
@@ -113,7 +113,7 @@ Pi 在首次需要密钥时运行该命令，并在进程生命周期内缓存�
 
 ### Radius
 
-Radius 是由 Pi 的构建者 Earendil Works 为 Pi 打造的服务。它提供可定制的 AI 网关，内置组织级控制和分析，以及用于分享你用 Pi 创建的内容的制品。
+Radius 是由 Pi 的构建者 Earendil Works 为 Pi 打造的服务。它提供可定制的 AI 网关，内置组织级控制和分析，以及用于分享你用 Pi 创建的内容的产物。
 
 开始使用时，在 Pi 中运行 `/login radius`。这会把 Radius 添加为模型提供方，其模型像其他提供方的模型一样出现在 `/model` 中。
 
@@ -185,7 +185,7 @@ export AZURE_OPENAI_DEPLOYMENT_NAME_MAP=gpt-5.4=my-gpt-deployment,deepseek-v4-pr
 
 ### Amazon Bedrock
 
-Bedrock 可以使用承载令牌或环境 AWS 凭据来源：
+Bedrock 可以使用 Bearer 令牌或环境中的 AWS 凭据来源：
 
 ```bash
 # Named profile

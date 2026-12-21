@@ -58,7 +58,7 @@
 
 ## 查找工具
 
-`codemode` 工具的描述保持不变。当工具激活时，系统提示词的 `codemode` 段落会列出脚本可以调用的工具，并每行一个地列出其命名空间（例如一个 MCP 服务器）。具有 `deferred` 暴露方式的工具（包括默认 `codemode` 暴露方式的 MCP 工具）不会被列出名称，但其命名空间会列出。工具尚未到达的命名空间（例如仍在连接的 MCP 服务器）在其没有任何工具时列为 `connecting`：脚本可以以任意拼写调用其工具（`tools.mcp__blender__render(...)`、`tools.MCP.Blender.Render(...)`），调用最多等待服务器一分钟。指出此类命名空间的查找（`api("blender")`、`describeNamespace("blender")`）以同样方式等待；跨命名空间的搜索会立即应答，并给出尚无法搜索的命名空间。Pi 在提示词开始时更新该段落，并在其更改时将其追加到对话中。只有在[设置](settings.md#tools)中的 `codemode.inlineBudget`（估计令牌数，默认 0）范围内才列出声明，`only` 模式对模型隐藏的工具除外。
+`codemode` 工具的描述保持不变。当工具激活时，系统提示词的 `codemode` 段落会列出脚本可以调用的工具，并每行一个地列出其命名空间（例如一个 MCP 服务器）。具有 `deferred` 暴露方式的工具（包括默认 `codemode` 暴露方式的 MCP 工具）不会被列出名称，但其命名空间会列出。工具尚未到达的命名空间（例如仍在连接的 MCP 服务器）在其没有任何工具时列为 `connecting`：脚本可以以任意拼写调用其工具（`tools.mcp__blender__render(...)`、`tools.MCP.Blender.Render(...)`），调用最多等待服务器一分钟。指出此类命名空间的查找（`api("blender")`、`describeNamespace("blender")`）以同样方式等待；跨命名空间的搜索会立即应答，并给出尚无法搜索的命名空间。Pi 在提示词开始时更新该段落，并在其更改时将其追加到对话中。只有在[设置](settings.md#tools)中的 `codemode.inlineBudget`（估计词元数，默认 0）范围内才列出声明，`only` 模式对模型隐藏的工具除外。
 
 脚本用 `await api(...)` 查找 API，它以紧凑的 TypeScript 应答。每个参数是以下之一：
 

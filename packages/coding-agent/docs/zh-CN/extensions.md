@@ -164,7 +164,7 @@ pi -e ./my-extension.ts
 |---------|---------|
 | `@earendil-works/pi-coding-agent` | 扩展类型（`ExtensionAPI`、`ExtensionContext`、事件）和辅助函数 |
 | `@earendil-works/pi-agent-core` | 智能体消息和工具类型 |
-| `typebox`, `typebox/compile`, `typebox/value` | 工具参数的架构定义 |
+| `typebox`, `typebox/compile`, `typebox/value` | 工具参数的 schema 定义 |
 | `@earendil-works/pi-ai` | AI 工具（用于字符串枚举的 `StringEnum`、对话记录辅助函数、模型类型）。在 Pi 内部它还导出 TypeBox 的 `Type`、`Static` 和 `TSchema`，已发布的包不再重新导出它们；新代码请从 `typebox` 导入 |
 | `@earendil-works/pi-ai/compat`, `/models`, `/oauth`, `/providers/all` | 模型提供方构造、内置 API 和 OAuth 辅助函数 |
 | `@earendil-works/pi-tui` | 用于自定义渲染的 TUI 组件 |
@@ -314,9 +314,14 @@ export default async function (pi: ExtensionAPI) {
 
 <a id="extension-events"></a>
 
+<a id="events"></a>
+
 ## 事件
 
 <a id="understand-the-lifecycle"></a>
+
+<a id="lifecycle-overview"></a>
+
 ### 生命周期概览
 
 提示词启动一次运行。输入处理最先：
@@ -988,6 +993,8 @@ pi.on("thinking_level_select", async (event, ctx) => {
 
 <a id="tool-call-events"></a>
 
+<a id="tool-events"></a>
+
 ### 工具事件
 #### tool_call
 
@@ -1301,7 +1308,7 @@ pi.on("tool_call", (event, ctx) => {
 
 ### ctx.getContextUsage()
 
-返回活动模型的当前上下文用量。可用时使用最后的助手用量，然后估计尾部消息的令牌数。
+返回活动模型的当前上下文用量。可用时使用最后的助手用量，然后估计尾部消息的词元数。
 
 ```typescript
 const usage = ctx.getContextUsage();
@@ -1493,6 +1500,8 @@ pi.registerCommand("switch", {
   },
 });
 ```
+
+<a id="session-replacement-lifecycle-and-footguns"></a>
 
 ### 会话替换生命周期和陷阱
 
@@ -2417,6 +2426,8 @@ pi.registerTool({
 });
 ```
 
+<a id="overriding-built-in-tools"></a>
+
 ### 覆盖内置工具
 
 扩展可以通过注册同名工具覆盖内置工具（`read`、`bash`、`powershell`、`edit`、`write`、`grep`、`find`、`ls`）。扩展工具替换内置工具时不发出警告。
@@ -2519,7 +2530,7 @@ const bashTool = createBashTool(cwd, {
 - 压缩失败
 - 模型性能下降
 
-内置限制为 **50KB**（约 10k 令牌）和 **2000 行**，以先达到者为准。使用导出的截断工具：
+内置限制为 **50KB**（约 10k 词元）和 **2000 行**，以先达到者为准。使用导出的截断工具：
 
 ```typescript
 import {
@@ -3099,7 +3110,7 @@ ctx.ui.theme.fg("accent", "styled text");  // Access current theme
 - 否则委托给 `current.getSuggestions(...)`
 - 委托 `applyCompletion(...)`，除非需要自定义插入行为
 
-条目的可选 `trigger` 命名其 `value` 中仅用于打开补全的前导字符。应用条目时编辑器从文本中移除它们，并在光标停留在插入令牌中时将它们放回传递给 `getSuggestions`、`applyCompletion` 和 `shouldTriggerFileCompletion` 的 `lines` 中，因此你的提供方看到它补全的文本并可在那里继续。`applyCompletion` 必须只替换光标前的 `prefix` 并保留行其余部分；编辑器依赖这一点将结果映射回其文本。内置 `@` 文件条目设置 `trigger: "@"`：提示词得到 `src/main.ts`，接受目录后搜索继续在其内部进行。没有 `trigger` 的条目按原样插入。更改条目的包装器应保留 `trigger`（`{ ...item, label }`）；重建不带它的条目会插入 `@`。
+条目的可选 `trigger` 命名其 `value` 中仅用于打开补全的前导字符。应用条目时编辑器从文本中移除它们，并在光标停留在插入的 token 中时将它们放回传递给 `getSuggestions`、`applyCompletion` 和 `shouldTriggerFileCompletion` 的 `lines` 中，因此你的提供方看到它补全的文本并可在那里继续。`applyCompletion` 必须只替换光标前的 `prefix` 并保留行其余部分；编辑器依赖这一点将结果映射回其文本。内置 `@` 文件条目设置 `trigger: "@"`：提示词得到 `src/main.ts`，接受目录后搜索继续在其内部进行。没有 `trigger` 的条目按原样插入。更改条目的包装器应保留 `trigger`（`{ ...item, label }`）；重建不带它的条目会插入 `@`。
 
 ```typescript
 pi.on("session_start", (_event, ctx) => {

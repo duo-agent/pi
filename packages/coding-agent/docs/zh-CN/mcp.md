@@ -65,7 +65,7 @@ Pi 从 `~/.pi/agent/mcp.json` 读取用户级服务器，从 `.pi/mcp.json` 读�
 }
 ```
 
-在 `mcp.json` 中添加 `"$schema": "https://pi.dev/schemas/mcp.schema.json"` 以启用编辑器校验和补全。Pi 在加载时保留未知字段，因此拼错的字段名会静默改变行为；架构会在编辑器中标记它。
+在 `mcp.json` 中添加 `"$schema": "https://pi.dev/schemas/mcp.schema.json"` 以启用编辑器校验和补全。Pi 在加载时保留未知字段，因此拼错的字段名会静默改变行为；schema 会在编辑器中标记它。
 
 Stdio 服务器使用 `command`、`args`、`env` 和 `cwd`。`cwd` 值相对于会话目录解析。`command`、参数或 `cwd` 中的前导 `~/` 表示主目录。
 
@@ -126,7 +126,7 @@ MCP `2026-07-28` 是无状态修订版，没有早期修订版的 `initialize` �
 
 设置 `"protocol": "2026-07-28"` 以对同时支持两种版本的服务器使用无状态修订版。
 
-对于 `2026-07-28` 服务器，pi 应答它们对工作区根的请求，并让请求其他输入（elicititation 或 sampling）的工具调用失败，pi 不支持这些。Pi 在 `subscriptions/listen` 流上跟踪它们的工具列表变化，并在流结束时重新打开它。
+对于 `2026-07-28` 服务器，pi 应答它们对工作区根的请求，并让请求其他输入（elicitation 或 sampling）的工具调用失败，pi 不支持这些。Pi 在 `subscriptions/listen` 流上跟踪它们的工具列表变化，并在流结束时重新打开它。
 
 ## 从其他客户端迁移配置
 

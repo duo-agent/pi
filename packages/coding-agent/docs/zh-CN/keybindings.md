@@ -8,7 +8,7 @@ Pi 公开具名动作（例如 `app.session.new`），可以为它们分配键�
 
 ## 分配键位绑定
 
-创建 `<agent-dir>/keybindings.json`。代理目录默认为 `~/.pi/agent`，说明见[代理目录](configuration.md#agent-directory)。
+创建 `<agent-dir>/keybindings.json`。agent 目录默认为 `~/.pi/agent`，说明见[agent 目录](configuration.md#agent-directory)。
 
 将每个动作标识符映射到一个按键或按键列表：
 

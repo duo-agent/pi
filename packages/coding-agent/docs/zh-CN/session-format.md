@@ -128,7 +128,7 @@ interface SessionEntryBase {
 {"type":"usage","id":"f6g7h8i9","parentId":"e5f6g7h8","timestamp":"2024-12-03T14:08:00.000Z","kind":"cache_warm","provider":"anthropic","model":"claude-sonnet-4-5","usage":{"input":0,"output":0,"cacheRead":50000,"cacheWrite":0,"totalTokens":50000,"cost":{"input":0,"output":0,"cacheRead":0.015,"cacheWrite":0,"total":0.015}}}
 ```
 
-用量条目计入会话令牌和费用总计。Pi 在对话树中隐藏它们。消费者应将未知的 `kind` 值视为普通用量，而不是拒绝它们。
+用量条目计入会话词元和费用总计。Pi 在对话树中隐藏它们。消费者应将未知的 `kind` 值视为普通用量，而不是拒绝它们。
 
 ### CompactionEntry
 
@@ -142,7 +142,7 @@ interface SessionEntryBase {
 
 可选字段：
 - `systemMessage`：压缩边界处重放的提示词段落和工具声明；它成为压缩后上下文的开头系统消息，保留条目中的系统消息会因它而被丢弃。较旧的会话条目中不存在该字段。
-- `usage`：生成摘要时的 LLM 用量；计入会话令牌和费用总计
+- `usage`：生成摘要时的 LLM 用量；计入会话词元和费用总计
 - `details`：实现特定的数据（例如默认的 `{ readFiles: string[], modifiedFiles: string[] }`，或扩展的自定义数据）
 - `fromHook`：若由扩展生成则为 `true`，若由 pi 生成则为 `false`/`undefined`（旧版字段名）
 
@@ -167,7 +167,7 @@ interface SessionEntryBase {
 `parentId` 是新分支继续的条目。`fromId` 是先前被摘要其放弃路径的叶子。
 
 可选字段：
-- `usage`：生成摘要时的 LLM 用量；计入会话令牌和费用总计
+- `usage`：生成摘要时的 LLM 用量；计入会话词元和费用总计
 - `details`：默认的文件跟踪数据（`{ readFiles: string[], modifiedFiles: string[] }`），或扩展的自定义数据
 - `fromHook`：若由扩展生成则为 `true`，若由 pi 生成则为 `false`/`undefined`（旧版字段名）
 

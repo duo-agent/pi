@@ -47,23 +47,23 @@
 | `input` | `("text" \| "image")[]` | `["text"]` |  |
 | `inputLimits` | [object](#input-limits) |  |  |
 | `cost` | object |  |  |
-| `cost.input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
-| `cost.imageOutput` | number |  | 图片输出成本，美元/百万令牌，用于生成图片的模型。图片输出令牌使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片令牌按 `output` 计费。 |
+| `cost.input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
+| `cost.imageOutput` | number |  | 图片输出成本，美元/百万词元，用于生成图片的模型。图片输出词元使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片词元按 `output` 计费。 |
 | `cost.tiers` | `object[]` |  | 请求范围的价格层级。匹配的最高输入阈值适用于整个请求。 |
-| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此令牌数时使用此层级。 |
-| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
+| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此词元数时使用此层级。 |
+| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
 | `headers` | object |  | 请求头。值像 apiKey 一样解析。 |
 | `reasoning` | boolean | `false` | 模型是否支持思考。 |
 | `thinkingLevelMap` | object |  | 每个思考级别发送的提供方值。字符串发送给提供方；null 隐藏该级别。省略的级别使用提供方对 off 到 high 的默认值；xhigh 和 max 需要主动启用，且仅在映射为字符串时提供。 |
-| `promptCache` | object |  | short 和 long 保留层级的尽力而为提示词缓存生命周期（秒）。Pi 仅预热具有已知生命周期的层级。 |
-| `contextWindow` | number | `128000` | 上下文窗口，单位为令牌。 |
-| `maxTokens` | number | `16384` | 最大输出令牌数。 |
+| `promptCache` | object |  | short 和 long 保留层级的尽力维持的提示词缓存生命周期（秒）。Pi 仅预热具有已知生命周期的层级。 |
+| `contextWindow` | number | `128000` | 上下文窗口，单位为词元。 |
+| `maxTokens` | number | `16384` | 最大输出词元数。 |
 | `samplingParams` | object |  | 合并到每个请求体的字段。仅适用于 OpenAI 兼容 API。 |
 | `samplingParamsByThinkingLevel` | object |  | 每个思考级别的 samplingParams，合并覆盖 samplingParams。 |
 | `compat` | [object](#compatibility) |  | 模型提供方和模型兼容性覆盖。 |
@@ -80,17 +80,17 @@
 | `input` | `("text" \| "image")[]` | `["text"]` |  |
 | `inputLimits` | [object](#input-limits) |  |  |
 | `cost` | object |  |  |
-| `cost.input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
-| `cost.imageOutput` | number |  | 图片输出成本，美元/百万令牌，用于生成图片的模型。图片输出令牌使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片令牌按 `output` 计费。 |
+| `cost.input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
+| `cost.imageOutput` | number |  | 图片输出成本，美元/百万词元，用于生成图片的模型。图片输出词元使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片词元按 `output` 计费。 |
 | `cost.tiers` | `object[]` |  | 请求范围的价格层级。匹配的最高输入阈值适用于整个请求。 |
-| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此令牌数时使用此层级。 |
-| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
+| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此词元数时使用此层级。 |
+| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
 | `headers` | object |  | 请求头。值像 apiKey 一样解析。 |
 | `output` | `("text" \| "image")[]` | `["image"]` | 输出模态。必须包含 "image"；"text" 表示模型也可以返回文本。 |
 
@@ -106,19 +106,19 @@
 | `input` | `("text" \| "image")[]` | `["text"]` |  |
 | `inputLimits` | [object](#input-limits) |  |  |
 | `cost` | object |  |  |
-| `cost.input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
-| `cost.imageOutput` | number |  | 图片输出成本，美元/百万令牌，用于生成图片的模型。图片输出令牌使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片令牌按 `output` 计费。 |
+| `cost.input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
+| `cost.imageOutput` | number |  | 图片输出成本，美元/百万词元，用于生成图片的模型。图片输出词元使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片词元按 `output` 计费。 |
 | `cost.tiers` | `object[]` |  | 请求范围的价格层级。匹配的最高输入阈值适用于整个请求。 |
-| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此令牌数时使用此层级。 |
-| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
+| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此词元数时使用此层级。 |
+| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
 | `headers` | object |  | 请求头。值像 apiKey 一样解析。 |
-| `contextWindow` | number |  | 必需。上下文窗口，单位为令牌。 |
+| `contextWindow` | number |  | 必需。上下文窗口，单位为词元。 |
 | `compat` | [object](#typesafe-system-one) |  | System One 分类器 API 的兼容性设置。 |
 
 <a id="model-overrides"></a>
@@ -135,20 +135,20 @@
 | `input` | `("text" \| "image")[]` |  |  |
 | `inputLimits` | [object](#input-limits) |  |  |
 | `cost` | object |  |  |
-| `cost.input` | number |  | 输入成本，美元/百万令牌。 |
-| `cost.output` | number |  | 输出成本，美元/百万令牌。 |
-| `cost.cacheRead` | number |  | 缓存读取成本，美元/百万令牌。 |
-| `cost.cacheWrite` | number |  | 缓存写入成本，美元/百万令牌。 |
-| `cost.imageOutput` | number |  | 图片输出成本，美元/百万令牌，用于生成图片的模型。图片输出令牌使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片令牌按 `output` 计费。 |
+| `cost.input` | number |  | 输入成本，美元/百万词元。 |
+| `cost.output` | number |  | 输出成本，美元/百万词元。 |
+| `cost.cacheRead` | number |  | 缓存读取成本，美元/百万词元。 |
+| `cost.cacheWrite` | number |  | 缓存写入成本，美元/百万词元。 |
+| `cost.imageOutput` | number |  | 图片输出成本，美元/百万词元，用于生成图片的模型。图片输出词元使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片词元按 `output` 计费。 |
 | `cost.tiers` | `object[]` |  | 请求范围的价格层级。匹配的最高输入阈值适用于整个请求。 |
-| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此令牌数时使用此层级。 |
-| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
-| `promptCache` | object |  | short 和 long 保留层级的尽力而为提示词缓存生命周期（秒）。Pi 仅预热具有已知生命周期的层级。 |
-| `contextWindow` | number |  | 上下文窗口，单位为令牌。 |
-| `maxTokens` | number |  | 最大输出令牌数。 |
+| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此词元数时使用此层级。 |
+| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
+| `promptCache` | object |  | short 和 long 保留层级的尽力维持的提示词缓存生命周期（秒）。Pi 仅预热具有已知生命周期的层级。 |
+| `contextWindow` | number |  | 上下文窗口，单位为词元。 |
+| `maxTokens` | number |  | 最大输出词元数。 |
 | `samplingParams` | object |  | 合并到每个请求体的字段。仅适用于 OpenAI 兼容 API。 |
 | `samplingParamsByThinkingLevel` | object |  | 每个思考级别的 samplingParams，合并覆盖 samplingParams。 |
 | `headers` | object |  | 请求头。值像 apiKey 一样解析。 |
@@ -166,17 +166,17 @@
 | `input` | `("text" \| "image")[]` |  |  |
 | `inputLimits` | [object](#input-limits) |  |  |
 | `cost` | object |  |  |
-| `cost.input` | number |  | 输入成本，美元/百万令牌。 |
-| `cost.output` | number |  | 输出成本，美元/百万令牌。 |
-| `cost.cacheRead` | number |  | 缓存读取成本，美元/百万令牌。 |
-| `cost.cacheWrite` | number |  | 缓存写入成本，美元/百万令牌。 |
-| `cost.imageOutput` | number |  | 图片输出成本，美元/百万令牌，用于生成图片的模型。图片输出令牌使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片令牌按 `output` 计费。 |
+| `cost.input` | number |  | 输入成本，美元/百万词元。 |
+| `cost.output` | number |  | 输出成本，美元/百万词元。 |
+| `cost.cacheRead` | number |  | 缓存读取成本，美元/百万词元。 |
+| `cost.cacheWrite` | number |  | 缓存写入成本，美元/百万词元。 |
+| `cost.imageOutput` | number |  | 图片输出成本，美元/百万词元，用于生成图片的模型。图片输出词元使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片词元按 `output` 计费。 |
 | `cost.tiers` | `object[]` |  | 请求范围的价格层级。匹配的最高输入阈值适用于整个请求。 |
-| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此令牌数时使用此层级。 |
-| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
+| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此词元数时使用此层级。 |
+| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
 | `headers` | object |  | 请求头。值像 apiKey 一样解析。 |
 | `output` | `("text" \| "image")[]` |  | 输出模态。必须包含 "image"；"text" 表示模型也可以返回文本。 |
 
@@ -192,19 +192,19 @@
 | `input` | `("text" \| "image")[]` |  |  |
 | `inputLimits` | [object](#input-limits) |  |  |
 | `cost` | object |  |  |
-| `cost.input` | number |  | 输入成本，美元/百万令牌。 |
-| `cost.output` | number |  | 输出成本，美元/百万令牌。 |
-| `cost.cacheRead` | number |  | 缓存读取成本，美元/百万令牌。 |
-| `cost.cacheWrite` | number |  | 缓存写入成本，美元/百万令牌。 |
-| `cost.imageOutput` | number |  | 图片输出成本，美元/百万令牌，用于生成图片的模型。图片输出令牌使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片令牌按 `output` 计费。 |
+| `cost.input` | number |  | 输入成本，美元/百万词元。 |
+| `cost.output` | number |  | 输出成本，美元/百万词元。 |
+| `cost.cacheRead` | number |  | 缓存读取成本，美元/百万词元。 |
+| `cost.cacheWrite` | number |  | 缓存写入成本，美元/百万词元。 |
+| `cost.imageOutput` | number |  | 图片输出成本，美元/百万词元，用于生成图片的模型。图片输出词元使用此费率，其余输出（文本和推理）使用 `output`。未设置表示图片词元按 `output` 计费。 |
 | `cost.tiers` | `object[]` |  | 请求范围的价格层级。匹配的最高输入阈值适用于整个请求。 |
-| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此令牌数时使用此层级。 |
-| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万令牌。 |
-| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万令牌。 |
-| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万令牌。 |
-| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万令牌。 |
+| `cost.tiers[].inputTokensAbove` | number |  | 必需。当请求总输入超过此词元数时使用此层级。 |
+| `cost.tiers[].input` | number |  | 必需。输入成本，美元/百万词元。 |
+| `cost.tiers[].output` | number |  | 必需。输出成本，美元/百万词元。 |
+| `cost.tiers[].cacheRead` | number |  | 必需。缓存读取成本，美元/百万词元。 |
+| `cost.tiers[].cacheWrite` | number |  | 必需。缓存写入成本，美元/百万词元。 |
 | `headers` | object |  | 请求头。值像 apiKey 一样解析。 |
-| `contextWindow` | number |  | 上下文窗口，单位为令牌。 |
+| `contextWindow` | number |  | 上下文窗口，单位为词元。 |
 | `compat` | [object](#typesafe-system-one) |  | System One 分类器 API 的兼容性设置。 |
 
 <a id="input-limits"></a>
@@ -238,9 +238,9 @@
 | `supportsStore` | boolean |  | 模型提供方是否支持 store 字段。默认：从 URL 自动检测。 |
 | `supportsDeveloperRole` | boolean |  | 是否用 developer 角色而不是 system 发送推理模型的系统消息（系统提示词和对话中途系统消息）。默认：仅对 api.openai.com 为 true。 |
 | `supportsReasoningEffort` | boolean |  | 模型提供方是否支持 reasoning_effort。默认：从 URL 自动检测。 |
-| `supportsUsageInStreaming` | boolean | `true` | 模型提供方是否支持 stream_options.include_usage 以获取流式响应中的令牌用量。 |
+| `supportsUsageInStreaming` | boolean | `true` | 模型提供方是否支持 stream_options.include_usage 以获取流式响应中的词元用量。 |
 | `supportsFinishReason` | boolean | `true` | 流式响应是否包含 finish_reason。为 false 时，pi 在流结束时推断 stop 或 toolUse。 |
-| `maxTokensField` | `"max_completion_tokens" \| "max_tokens"` |  | 用于最大令牌数的字段。默认：从 URL 自动检测。 |
+| `maxTokensField` | `"max_completion_tokens" \| "max_tokens"` |  | 用于最大词元数的字段。默认：从 URL 自动检测。 |
 | `requiresToolResultName` | boolean |  | 工具结果是否需要 name 字段。默认：从 URL 自动检测。 |
 | `requiresAssistantAfterToolResult` | boolean |  | 工具结果之后的用户消息是否需要中间的助手消息。默认：从 URL 自动检测。 |
 | `requiresNonNullAssistantContent` | boolean |  | 没有文本的重放助手消息（例如仅工具调用消息）是否必须发送 "" 而不是 null 内容。默认：false。 |
@@ -253,7 +253,7 @@
 | `openRouterRouting` | object |  | OpenRouter 提供方路由偏好。控制 OpenRouter 将请求路由到哪些上游提供方。作为 OpenRouter API 请求体中的 provider 字段发送。参见 https://openrouter.ai/docs/guides/routing/provider-selection。 |
 | `vercelGatewayRouting` | object |  | Vercel AI Gateway 路由偏好。控制网关将请求路由到哪些上游提供方。参见 https://vercel.com/docs/ai-gateway/models-and-providers/provider-options。 |
 | `zaiToolStream` | boolean | `false` | z.ai 是否支持用于流式工具调用增量的顶层 tool_stream。 |
-| `thinkingTokenBudgetField` | `"thinking_token_budget" \| "thinking_budget" \| "thinking_budget_tokens"` |  | 用于从 thinkingBudgets 限制推理令牌的顶层请求字段。在这些端点上推理和答案共享 max_tokens。"thinking_token_budget" 是 vLLM，"thinking_budget" 是 Qwen、DashScope 或 SGLang，"thinking_budget_tokens" 是 llama.cpp。默认关闭，且不在生成的目录中设置。 |
+| `thinkingTokenBudgetField` | `"thinking_token_budget" \| "thinking_budget" \| "thinking_budget_tokens"` |  | 用于从 thinkingBudgets 限制推理词元的顶层请求字段。在这些端点上推理和答案共享 max_tokens。"thinking_token_budget" 是 vLLM，"thinking_budget" 是 Qwen、DashScope 或 SGLang，"thinking_budget_tokens" 是 llama.cpp。默认关闭，且不在生成的目录中设置。 |
 | `supportsThinkingTokenBudget` | boolean | `false` | thinkingTokenBudgetField 的别名："thinking_token_budget"（vLLM）。优先使用 thinkingTokenBudgetField。 |
 | `supportsOpenAIGrammarTools` | boolean | `false` | 模型提供方是否支持具有 Lark 或 regex 语法格式的 OpenAI 自定义工具。为 false 时，语法约束的工具回退为普通函数工具。生成的目录为有能力的模型启用它。 |
 | `supportsMidConvoSystemMessages` | boolean | `false` | 确切的模型是否接受对话开始之后的 system 或 developer 消息。为 false 时，后续系统消息被折叠进开头的系统消息。生成的目录为已验证的模型启用它。 |
@@ -282,7 +282,7 @@
 | `supportsAdditionalTools` | boolean | `false` | 模型是否支持消息锚定的 additional_tools 输入项。 |
 | `supportsToolSearch` | boolean | `false` | 模型是否支持对话记录锚定添加的客户端执行工具搜索。 |
 | `supportsExplicitPromptCacheMode` | boolean | `false` | 模型是否接受 prompt_cache_options。较旧的 OpenAI 模型拒绝该参数。 |
-| `supportsMidConvoEffort` | boolean | `false` | 思考级别更改是否作为 configuration_update 输入项发送，而不是更改 reasoning.effort，从而更改保持提示词缓存。由 openai-responses 和 openai-codex-responses API 使用，在 openai 提供方上使用 Sign in with ChatGPT 时被忽略。 |
+| `supportsMidConvoEffort` | boolean | `false` | 思考级别更改是否作为 configuration_update 输入项发送，而不是更改 reasoning.effort，以便更改时保留提示词缓存。由 openai-responses 和 openai-codex-responses API 使用，在 openai 提供方上使用 Sign in with ChatGPT 时被忽略。 |
 | `supportsMaxOutputTokens` | boolean | `true` | 模型提供方是否接受 max_output_tokens。某些 Codex 协议网关拒绝它。 |
 
 ### `anthropic-messages`
@@ -325,7 +325,7 @@
 | 字段 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
 | `supportsStrictMode` | boolean |  | 模型是否通过 Gemini 的 VALIDATED 函数调用模式强制执行严格工具。内置目录为 Gemini 3 及更高版本设置它。省略时：模型 ID 包含 gemini-3 或更高版本（例如 gemini-3-pro 或 vendor-gemini-4-argon）为 true，否则为 false。为以不含版本号的 ID 提供的 Gemini 3+ 模型（例如 gemini-helium）设为 true。 |
-| `thinkingConfig` | `"level" \| "budget"` |  | 模型如何接受其思考设置。"level" 发送 thinkingConfig.thinkingLevel（Gemini 3 及更高版本、Gemma 4），"budget" 发送以令牌计的 thinkingConfig.thinkingBudget（Gemini 2.5）。内置目录设置它。省略时：Gemini 3 Pro 或 Flash、Gemini 4 或更高版本、gemini-flash-latest、gemini-flash-lite-latest 和 Gemma 4 的模型 ID 为 "level"，否则为 "budget"。为以不含版本号的 ID 提供的 Gemini 3+ 模型（例如 gemini-helium）设为 "level"。 |
+| `thinkingConfig` | `"level" \| "budget"` |  | 模型如何接受其思考设置。"level" 发送 thinkingConfig.thinkingLevel（Gemini 3 及更高版本、Gemma 4），"budget" 发送以词元计的 thinkingConfig.thinkingBudget（Gemini 2.5）。内置目录设置它。省略时：Gemini 3 Pro 或 Flash、Gemini 4 或更高版本、gemini-flash-latest、gemini-flash-lite-latest 和 Gemma 4 的模型 ID 为 "level"，否则为 "budget"。为以不含版本号的 ID 提供的 Gemini 3+ 模型（例如 gemini-helium）设为 "level"。 |
 | `requiresToolCallId` | boolean |  | 函数调用和响应是否必须携带工具调用 ID。内置目录为 Gemini 3 及更高版本设置它。省略时：模型 ID 包含 gemini-3 或更高版本以及 claude-* 和 gpt-oss-* 模型为 true，否则为 false。为以不含版本号的 ID 提供的 Gemini 3+ 模型（例如 gemini-helium）设为 true。 |
 
 <a id="typesafe-system-one"></a>

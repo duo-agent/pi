@@ -18,7 +18,7 @@ Review the staged changes. Focus on ${1:-correctness, security, and error handli
 
 文件名就是命令名，因此该模板以 `/review` 使用。`description` 会显示在命令补全中；省略时，Pi 使用第一个非空行。
 
-`argument-hint` 是可选的。必填参数用 `<尖括号>`，可选参数用 `[方括号]`。
+`argument-hint` 是可选的。必填参数使用尖括号（`<...>`），可选参数使用方括号（`[...]`）。
 
 在活动会话中添加或修改模板后，请运行 `/reload`。
 
