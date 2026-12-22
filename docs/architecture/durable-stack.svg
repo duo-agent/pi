@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="880" viewBox="0 0 1200 880" role="img" aria-labelledby="title desc">
+  <title id="title">Pi Durable and Chord stack</title>
+  <desc id="desc">Durable runs on Chord and pi-ai: conversations, immutable entries, documents, atomic commits, tasks, and storage. Chord provides cross-process object runtime, store, links, and hot reload. pi-env adds remote ExecutionEnv daemons.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .layer { font-size: 13px; font-weight: 700; fill: #64748b; letter-spacing: .08em; }
+      .box-title { font-size: 15px; font-weight: 700; }
+      .box-sub { font-size: 12px; fill: #334155; }
+      .small { font-size: 11.5px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="880" fill="#f8fafc"/>
+  <text x="40" y="46" class="title">The durable platform: Durable on Chord, with remote env</text>
+  <text x="40" y="70" class="subtitle">An optional layer for products that need crash-safe conversations, durable tasks, multi-process objects, and remote execution.</text>
+
+  <!-- apps -->
+  <text x="40" y="106" class="layer">APPLICATIONS</text>
+  <rect x="40" y="116" width="270" height="54" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/>
+  <text x="175" y="139" text-anchor="middle" class="box-title">Pi CLI</text>
+  <text x="175" y="157" text-anchor="middle" class="box-sub">coding-agent + local JSONL sessions</text>
+
+  <rect x="326" y="116" width="270" height="54" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/>
+  <text x="461" y="139" text-anchor="middle" class="box-title">apps/p2</text>
+  <text x="461" y="157" text-anchor="middle" class="box-sub">older Pi app, built on Chord + Durable</text>
+
+  <rect x="612" y="116" width="270" height="54" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/>
+  <text x="747" y="139" text-anchor="middle" class="box-title">Pi Roam (apps/p4)</text>
+  <text x="747" y="157" text-anchor="middle" class="box-sub">one Pi per person: server + workers + page</text>
+
+  <rect x="898" y="116" width="262" height="54" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6"/>
+  <text x="1029" y="139" text-anchor="middle" class="box-title">Desktop shells</text>
+  <text x="1029" y="157" text-anchor="middle" class="box-sub">p2-mac · p4-mac · p4-windows</text>
+
+  <!-- durable -->
+  <rect x="40" y="198" width="1120" height="248" rx="16" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.8"/>
+  <text x="60" y="229" class="layer">PI-DURABLE · ONE OPEN STORAGE + MACHINERY THAT RUNS AGENTS</text>
+
+  <!-- durable column 1 -->
+  <rect x="64" y="246" width="322" height="180" rx="12" fill="#ffffff" stroke="#f9a8d4" stroke-width="1.4"/>
+  <text x="84" y="272" class="box-title">Conversation = transcript</text>
+  <text x="84" y="294" class="box-sub">• Immutable entries: pi.user, pi.assistant,</text>
+  <text x="84" y="311" class="box-sub">  pi.tool-result, pi.system, pi.reset, custom</text>
+  <text x="84" y="334" class="box-sub">• Documents: typed JSON state (pi.agent,</text>
+  <text x="84" y="351" class="box-sub">  pi.provider, pi.live, pi.inbox, pi.usage)</text>
+  <text x="84" y="374" class="box-sub">• Atomic commit: entries + documents +</text>
+  <text x="84" y="391" class="box-sub">  tasks stored together, or not at all</text>
+  <text x="84" y="414" class="box-sub">• Nothing is shown before its commit</text>
+
+  <!-- durable column 2 -->
+  <rect x="410" y="246" width="364" height="180" rx="12" fill="#ffffff" stroke="#f9a8d4" stroke-width="1.4"/>
+  <text x="430" y="272" class="box-title">Harness &amp; durable tasks</text>
+  <text x="430" y="294" class="box-sub">• pi.generation calls the model; owns pi.tool</text>
+  <text x="430" y="311" class="box-sub">  tasks for its tool calls; waits; next generation</text>
+  <text x="430" y="334" class="box-sub">• Tasks checkpoint every step; resume after a</text>
+  <text x="430" y="351" class="box-sub">  crash; retries treat a dead request as failed</text>
+  <text x="430" y="374" class="box-sub">• Sleeps &amp; signals hold no invocation while waiting</text>
+  <text x="430" y="391" class="box-sub">• Submissions, inbox, hooks, child tasks,</text>
+  <text x="430" y="408" class="box-sub">  task graph, compaction, usage &amp; cost</text>
+
+  <!-- durable column 3 -->
+  <rect x="798" y="246" width="338" height="180" rx="12" fill="#ffffff" stroke="#f9a8d4" stroke-width="1.4"/>
+  <text x="818" y="272" class="box-title">Storage backends</text>
+  <text x="818" y="294" class="box-sub">• JSONL · SQLite · in-memory (and adapters)</text>
+  <text x="818" y="316" class="box-sub">• Reopen + resume() → unfinished work continues</text>
+  <text x="818" y="338" class="box-sub">• readOnly opens for viewers; JSONL recovery</text>
+  <text x="818" y="355" class="box-sub">  repairs only on writable open</text>
+  <text x="818" y="378" class="box-sub">• Provider session identity survives reopen,</text>
+  <text x="818" y="395" class="box-sub">  retries, reset, compaction, model changes</text>
+  <text x="818" y="414" class="box-sub">• Durable spans / metrics via pi-telemetry</text>
+
+  <!-- arrows inside durable -->
+  <line x1="386" y1="336" x2="406" y2="336" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="774" y1="336" x2="794" y2="336" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- chord -->
+  <rect x="40" y="470" width="1120" height="172" rx="16" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.8"/>
+  <text x="60" y="501" class="layer">CHORD · CROSS-PROCESS OBJECT RUNTIME</text>
+
+  <rect x="64" y="518" width="248" height="104" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.4"/>
+  <text x="188" y="544" text-anchor="middle" class="box-title">Objects &amp; contracts</text>
+  <text x="188" y="564" text-anchor="middle" class="box-sub">contracts describe params, members, version</text>
+  <text x="188" y="581" text-anchor="middle" class="box-sub">facets declare; factories only declare;</text>
+  <text x="188" y="598" text-anchor="middle" class="box-sub">references hydrate remotely or locally</text>
+
+  <rect x="328" y="518" width="248" height="104" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.4"/>
+  <text x="452" y="544" text-anchor="middle" class="box-title">Hosts &amp; links</text>
+  <text x="452" y="564" text-anchor="middle" class="box-sub">hosts own objects; links carry calls between</text>
+  <text x="452" y="581" text-anchor="middle" class="box-sub">server, workers, browser tabs; principals</text>
+  <text x="452" y="598" text-anchor="middle" class="box-sub">key object instances per caller</text>
+
+  <rect x="592" y="518" width="248" height="104" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.4"/>
+  <text x="716" y="544" text-anchor="middle" class="box-title">Store &amp; documents</text>
+  <text x="716" y="564" text-anchor="middle" class="box-sub">typed tables, live queries, transactions,</text>
+  <text x="716" y="581" text-anchor="middle" class="box-sub">documents and derives persisted in store;</text>
+  <text x="716" y="598" text-anchor="middle" class="box-sub">jobs outlive the call that started them</text>
+
+  <rect x="856" y="518" width="280" height="104" rx="12" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.4"/>
+  <text x="996" y="544" text-anchor="middle" class="box-title">Surfaces &amp; hot reload</text>
+  <text x="996" y="564" text-anchor="middle" class="box-sub">HTTP handlers, workers, web/React and</text>
+  <text x="996" y="581" text-anchor="middle" class="box-sub">terminal surfaces; plugin code swaps host</text>
+  <text x="996" y="598" text-anchor="middle" class="box-sub">by host while data and connections survive</text>
+
+  <!-- env -->
+  <rect x="40" y="666" width="1120" height="86" rx="16" fill="#ecfdf5" stroke="#34d399" stroke-width="1.8"/>
+  <text x="60" y="697" class="layer">PI-ENV · REMOTE EXECUTION ENVIRONMENTS</text>
+  <text x="60" y="723" class="box-sub">A small daemon deployed over SSH plus its ExecutionEnv client, supporting remote paths, file search, processes, terminals, and watches with Durable-compatible semantics.</text>
+  <text x="60" y="741" class="box-sub">Used by higher-level apps for work on machines other than the one running the Harness.</text>
+
+  <!-- foundation -->
+  <rect x="40" y="774" width="1120" height="60" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="600" y="800" text-anchor="middle" class="box-title">Shared foundation: pi-schema (JSON Schema contracts and validation) · pi-telemetry (typed spans, events, metrics)</text>
+  <text x="600" y="820" text-anchor="middle" class="box-sub">pi-ai supplies model access to Durable; pi-codemode supplies sandboxed tool calling to both coding-agent and Durable.</text>
+</svg>

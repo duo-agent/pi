@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">Pi trust and permission boundaries</title>
+  <desc id="desc">Project trust gates loading of project settings and resources. Built-in tools and extensions run inside the Pi process with the OS user's permissions. Model providers and MCP servers are external endpoints or processes. Sandboxing and code mode narrow what code can do.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .box-title { font-size: 15px; font-weight: 700; }
+      .box-sub { font-size: 12px; fill: #334155; }
+      .small { font-size: 11.5px; fill: #64748b; }
+      .zone { font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="680" fill="#f8fafc"/>
+  <text x="40" y="46" class="title">Trust and permission boundaries</text>
+  <text x="40" y="70" class="subtitle">Pi has no built-in permission system. Trust is decided before project resources load; execution inherits the OS user's permissions.</text>
+
+  <!-- project inputs -->
+  <rect x="40" y="100" width="330" height="182" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text x="60" y="130" class="zone">PROJECT / USER RESOURCES</text>
+  <rect x="60" y="146" width="290" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="205" y="171" text-anchor="middle" class="box-sub">project settings: .pi/settings.json</text>
+  <rect x="60" y="194" width="290" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="205" y="219" text-anchor="middle" class="box-sub">project resources: extensions, skills, prompts,</text>
+  <rect x="60" y="242" width="290" height="30" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.3"/>
+  <text x="205" y="262" text-anchor="middle" class="box-sub">themes, packages</text>
+
+  <!-- trust gate -->
+  <line x1="370" y1="190" x2="440" y2="190" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <polygon points="510,130 580,190 510,250 440,190" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.8"/>
+  <text x="510" y="186" text-anchor="middle" class="box-title">project</text>
+  <text x="510" y="205" text-anchor="middle" class="box-title">trust?</text>
+  <text x="510" y="270" text-anchor="middle" class="small">resolved before loading</text>
+
+  <!-- after trust -->
+  <line x1="580" y1="190" x2="650" y2="190" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="654" y="128" width="246" height="124" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="777" y="154" text-anchor="middle" class="box-title">Load project resources</text>
+  <text x="777" y="176" text-anchor="middle" class="box-sub">then load context files</text>
+  <text x="777" y="196" text-anchor="middle" class="box-sub">(AGENTS.md and discovered</text>
+  <text x="777" y="213" text-anchor="middle" class="box-sub">context files)</text>
+  <text x="777" y="236" text-anchor="middle" class="small">declined → project resources skipped</text>
+
+  <!-- process boundary -->
+  <rect x="40" y="310" width="700" height="264" rx="18" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>
+  <text x="62" y="342" class="zone">PI PROCESS · RUNS AS THE INVOKING OS USER</text>
+  <text x="62" y="362" class="small">enabled tools and extensions share this process's OS permissions</text>
+
+  <rect x="64" y="374" width="310" height="80" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="219" y="400" text-anchor="middle" class="box-title">Built-in tools</text>
+  <text x="219" y="420" text-anchor="middle" class="box-sub">read, bash/powershell, edit, write,</text>
+  <text x="219" y="438" text-anchor="middle" class="box-sub">ls, find, grep</text>
+
+  <rect x="392" y="374" width="326" height="80" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="555" y="400" text-anchor="middle" class="box-title">Extensions</text>
+  <text x="555" y="420" text-anchor="middle" class="box-sub">TypeScript modules loaded in-process;</text>
+  <text x="555" y="438" text-anchor="middle" class="box-sub">can inspect prompts, files, credentials</text>
+
+  <rect x="64" y="466" width="654" height="94" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="82" y="490" class="box-title">Mitigations that live outside the core</text>
+  <text x="82" y="509" class="box-sub">Code mode: QuickJS-WASI limits a script to injected tools; the rest of Pi keeps OS permissions.</text>
+  <text x="82" y="526" class="box-sub">Whole-process sandbox: Docker, Docker Sandboxes, OpenShell. Gondolin extension: Pi + auth stay on host;</text>
+  <text x="82" y="543" class="box-sub">built-in tools and ! commands run in a local Linux micro-VM. Review third-party code before granting trust.</text>
+
+  <!-- external scope -->
+  <rect x="764" y="310" width="400" height="264" rx="16" fill="#fffaf5" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="786" y="342" class="zone">EXTERNAL / ATTACHED SCOPE</text>
+  <text x="786" y="360" class="small">outside the Pi process; permissions depend on their host</text>
+
+  <rect x="786" y="374" width="356" height="80" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="964" y="400" text-anchor="middle" class="box-title">Model provider</text>
+  <text x="964" y="420" text-anchor="middle" class="box-sub">remote API over network;</text>
+  <text x="964" y="438" text-anchor="middle" class="box-sub">receives prompt + selected context</text>
+
+  <rect x="786" y="468" width="356" height="88" rx="10" fill="#ffffff" stroke="#fdba74" stroke-width="1.4"/>
+  <text x="964" y="494" text-anchor="middle" class="box-title">MCP servers</text>
+  <text x="964" y="514" text-anchor="middle" class="box-sub">spawned child processes or remote services;</text>
+  <text x="964" y="532" text-anchor="middle" class="box-sub">expose additional tools and resources</text>
+
+  <!-- connection arrow -->
+  <line x1="742" y1="448" x2="782" y2="448" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="762" y="440" text-anchor="middle" class="small">calls</text>
+
+  <!-- footer note -->
+  <rect x="40" y="590" width="1120" height="54" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="600" y="613" text-anchor="middle" class="box-sub">Order matters: project trust decision → project settings and resources → context files; the model sees only what context assembly chooses to send.</text>
+  <text x="600" y="632" text-anchor="middle" class="box-sub">Permissions are enforced by the OS (or a container/sandbox); any approval gate comes from an extension, not the core.</text>
+</svg>

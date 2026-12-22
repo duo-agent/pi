@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" role="img" aria-labelledby="title desc">
+  <title id="title">Pi agent loop: turns and runs</title>
+  <desc id="desc">Flowchart of an agent run: prompt is appended, request is built, model streams a response, tool calls are executed and recorded, and another turn starts while work remains.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .box-title { font-size: 15px; font-weight: 700; }
+      .box-sub { font-size: 12.5px; fill: #334155; }
+      .label { font-size: 12px; fill: #475569; font-weight: 600; }
+      .small { font-size: 12px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="860" fill="#f8fafc"/>
+  <text x="40" y="46" class="title">The agent loop: turns and runs</text>
+  <text x="40" y="70" class="subtitle">A run is the sequence of turns started by one input. Each turn is one model response plus any tool calls it requests.</text>
+
+  <!-- Step 1 -->
+  <rect x="360" y="98" width="420" height="56" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.8"/>
+  <text x="570" y="121" text-anchor="middle" class="box-title">1 · Input arrives</text>
+  <text x="570" y="140" text-anchor="middle" class="box-sub">user prompt, steering message, follow-up, or SDK call</text>
+
+  <line x1="570" y1="154" x2="570" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 -->
+  <rect x="330" y="184" width="480" height="80" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="1.8"/>
+  <text x="570" y="209" text-anchor="middle" class="box-title">2 · Append to active branch &amp; build request</text>
+  <text x="570" y="229" text-anchor="middle" class="box-sub">system prompt + active branch projection + tool definitions</text>
+  <text x="570" y="247" text-anchor="middle" class="box-sub">+ model settings; transformContext / convertToLlm at the boundary</text>
+
+  <line x1="570" y1="264" x2="570" y2="290" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 -->
+  <rect x="330" y="294" width="480" height="58" rx="12" fill="#fff7ed" stroke="#fb923c" stroke-width="1.8"/>
+  <text x="570" y="318" text-anchor="middle" class="box-title">3 · pi-ai streams the model response</text>
+  <text x="570" y="338" text-anchor="middle" class="box-sub">provider adapter · text, thinking, and tool-call deltas</text>
+
+  <line x1="570" y1="352" x2="570" y2="378" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Step 4 -->
+  <rect x="330" y="382" width="480" height="58" rx="12" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.8"/>
+  <text x="570" y="406" text-anchor="middle" class="box-title">4 · Record assistant message</text>
+  <text x="570" y="426" text-anchor="middle" class="box-sub">message_update events are emitted while streaming; final message is stored</text>
+
+  <line x1="570" y1="440" x2="570" y2="470" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Decision 1 -->
+  <polygon points="570,472 720,532 570,592 420,532" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.8"/>
+  <text x="570" y="528" text-anchor="middle" class="box-title">tool calls?</text>
+  <text x="570" y="548" text-anchor="middle" class="box-sub">in assistant response</text>
+
+  <!-- Tools branch -->
+  <line x1="720" y1="532" x2="788" y2="532" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-loop)"/>
+  <text x="752" y="522" text-anchor="middle" class="label" fill="#0f766e">yes</text>
+
+  <rect x="792" y="490" width="356" height="84" rx="12" fill="#f0fdfa" stroke="#2dd4bf" stroke-width="1.8"/>
+  <text x="970" y="516" text-anchor="middle" class="box-title">Execute tool calls &amp; record results</text>
+  <text x="970" y="536" text-anchor="middle" class="box-sub">before/after tool hooks · extension tool handlers</text>
+  <text x="970" y="554" text-anchor="middle" class="box-sub">each result appended as a tool-result message</text>
+
+  <!-- loop back from tools -->
+  <path d="M 970 490 L 970 452 L 820 452 L 820 224 L 816 224" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-loop)"/>
+  <text x="900" y="444" text-anchor="middle" class="label" fill="#0f766e">next turn: send tool results</text>
+
+  <!-- Decision 1 no -> Decision 2 -->
+  <line x1="570" y1="592" x2="570" y2="622" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="590" y="611" class="label">no</text>
+
+  <polygon points="570,626 748,686 570,746 392,686" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.8"/>
+  <text x="570" y="681" text-anchor="middle" class="box-title">queued / steering work?</text>
+  <text x="570" y="701" text-anchor="middle" class="box-sub">does the run need another model request?</text>
+
+  <!-- decision2 yes loop left -->
+  <path d="M 392 686 L 292 686 L 292 224 L 324 224" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-loop)"/>
+  <text x="252" y="676" text-anchor="middle" class="label" fill="#0f766e">yes</text>
+
+  <!-- decision2 no -> end -->
+  <line x1="748" y1="686" x2="788" y2="686" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="768" y="676" text-anchor="middle" class="label">no</text>
+  <rect x="792" y="652" width="356" height="68" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8"/>
+  <text x="970" y="680" text-anchor="middle" class="box-title">Run ends</text>
+  <text x="970" y="700" text-anchor="middle" class="box-sub">final messages returned to the session / caller</text>
+
+  <!-- side note -->
+  <rect x="46" y="420" width="218" height="190" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="62" y="446" class="box-title">Queue &amp; stop rules</text>
+  <text x="62" y="472" class="box-sub">Steering enters after the</text>
+  <text x="62" y="489" class="box-sub">current assistant turn.</text>
+  <text x="62" y="513" class="box-sub">Follow-up enters after</text>
+  <text x="62" y="530" class="box-sub">pending work is finished.</text>
+  <text x="62" y="554" class="box-sub">Abort stops the current</text>
+  <text x="62" y="571" class="box-sub">run and returns queued</text>
+  <text x="62" y="588" class="box-sub">messages to the editor.</text>
+
+  <text x="40" y="800" class="small">Events emitted across this loop include agent_start / agent_end, turn_start / turn_end, message_start / message_update / message_end, and tool_execution_start / update / end.</text>
+</svg>

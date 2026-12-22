@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="840" viewBox="0 0 1200 840" role="img" aria-labelledby="title desc">
+  <title id="title">Pi request lifecycle</title>
+  <desc id="desc">Sequence diagram from an interface prompt through AgentSession, the agent loop, pi-ai, a model provider, tool execution, and event reporting back to the interface.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .head { font-size: 15px; font-weight: 700; }
+      .head-sub { font-size: 11.5px; fill: #475569; }
+      .msg { font-size: 12.5px; fill: #1e293b; }
+      .note { font-size: 11.5px; fill: #64748b; }
+      .num { font-size: 11px; font-weight: 700; fill: #ffffff; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="840" fill="#f8fafc"/>
+  <text x="40" y="46" class="title">One request through Pi</text>
+  <text x="40" y="70" class="subtitle">The same path backs interactive TUI, print, JSON, RPC, and SDK usage. Dashed arrows are responses or events.</text>
+
+  <!-- lifelines -->
+  <g stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 5">
+    <line x1="150" y1="152" x2="150" y2="776"/>
+    <line x1="372" y1="152" x2="372" y2="776"/>
+    <line x1="594" y1="152" x2="594" y2="776"/>
+    <line x1="816" y1="152" x2="816" y2="776"/>
+    <line x1="1038" y1="152" x2="1038" y2="776"/>
+  </g>
+
+  <!-- headers -->
+  <rect x="46" y="96" width="208" height="56" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="150" y="119" text-anchor="middle" class="head">Interface</text>
+  <text x="150" y="139" text-anchor="middle" class="head-sub">TUI · print · JSON · RPC · SDK</text>
+
+  <rect x="268" y="96" width="208" height="56" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+  <text x="372" y="119" text-anchor="middle" class="head">AgentSession</text>
+  <text x="372" y="139" text-anchor="middle" class="head-sub">session, context, queues, resources</text>
+
+  <rect x="490" y="96" width="208" height="56" rx="10" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="594" y="119" text-anchor="middle" class="head">Agent loop</text>
+  <text x="594" y="139" text-anchor="middle" class="head-sub">turns, tools, events</text>
+
+  <rect x="712" y="96" width="208" height="56" rx="10" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+  <text x="816" y="119" text-anchor="middle" class="head">pi-ai</text>
+  <text x="816" y="139" text-anchor="middle" class="head-sub">unified provider API</text>
+
+  <rect x="934" y="96" width="208" height="56" rx="10" fill="#fdf2f8" stroke="#f472b6" stroke-width="1.5"/>
+  <text x="1038" y="119" text-anchor="middle" class="head">Provider &amp; tools</text>
+  <text x="1038" y="139" text-anchor="middle" class="head-sub">model endpoint · local tool side effects</text>
+
+  <!-- 1 -->
+  <line x1="150" y1="194" x2="364" y2="194" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <circle cx="134" cy="194" r="11" fill="#2563eb"/><text x="134" y="198" text-anchor="middle" class="num">1</text>
+  <text x="258" y="184" text-anchor="middle" class="msg">prompt, command, or SDK call</text>
+
+  <!-- 2 self -->
+  <rect x="282" y="218" width="180" height="46" rx="8" fill="#ffffff" stroke="#34d399" stroke-width="1.4"/>
+  <text x="372" y="237" text-anchor="middle" class="msg">resolve model, tools, resources;</text>
+  <text x="372" y="253" text-anchor="middle" class="msg">queue message</text>
+  <circle cx="264" cy="222" r="11" fill="#0f766e"/><text x="264" y="226" text-anchor="middle" class="num">2</text>
+
+  <!-- 3 -->
+  <line x1="372" y1="300" x2="586" y2="300" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <circle cx="356" cy="300" r="11" fill="#2563eb"/><text x="356" y="304" text-anchor="middle" class="num">3</text>
+  <text x="482" y="290" text-anchor="middle" class="msg">append user turn to active branch; run</text>
+
+  <!-- 4 -->
+  <line x1="594" y1="356" x2="808" y2="356" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <circle cx="578" cy="356" r="11" fill="#2563eb"/><text x="578" y="360" text-anchor="middle" class="num">4</text>
+  <text x="704" y="346" text-anchor="middle" class="msg">stream(system, branch, tools, settings)</text>
+
+  <!-- 5 -->
+  <line x1="816" y1="410" x2="1030" y2="410" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <circle cx="800" cy="410" r="11" fill="#2563eb"/><text x="800" y="414" text-anchor="middle" class="num">5</text>
+  <text x="926" y="400" text-anchor="middle" class="msg">provider SDK / HTTP stream</text>
+
+  <!-- 6 -->
+  <line x1="1038" y1="462" x2="824" y2="462" stroke="#475569" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+  <circle cx="1054" cy="462" r="11" fill="#475569"/><text x="1054" y="466" text-anchor="middle" class="num">6</text>
+  <text x="930" y="452" text-anchor="middle" class="msg">assistant text + tool calls, streamed</text>
+
+  <!-- 7 -->
+  <line x1="1038" y1="518" x2="824" y2="518" stroke="#475569" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+  <text x="930" y="508" text-anchor="middle" class="msg">normalized events / message</text>
+
+  <!-- 8 tool exec -->
+  <path d="M 594 544 L 1030 544" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <circle cx="578" cy="544" r="11" fill="#0f766e"/><text x="578" y="548" text-anchor="middle" class="num">7</text>
+  <text x="812" y="534" text-anchor="middle" class="msg">execute each tool call (before/after hooks, extensions)</text>
+  <line x1="1038" y1="590" x2="824" y2="590" stroke="#0f766e" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-green)"/>
+  <text x="930" y="580" text-anchor="middle" class="msg">tool result / side effects</text>
+
+  <!-- 9 persist result -->
+  <line x1="594" y1="634" x2="380" y2="634" stroke="#475569" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+  <circle cx="610" cy="634" r="11" fill="#475569"/><text x="610" y="638" text-anchor="middle" class="num">8</text>
+  <text x="486" y="624" text-anchor="middle" class="msg">record assistant + tool results on branch</text>
+
+  <!-- 10 events to interface -->
+  <line x1="372" y1="684" x2="158" y2="684" stroke="#475569" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+  <circle cx="388" cy="684" r="11" fill="#475569"/><text x="388" y="688" text-anchor="middle" class="num">9</text>
+  <text x="264" y="674" text-anchor="middle" class="msg">agent, turn, message, tool events</text>
+
+  <!-- loop note -->
+  <rect x="268" y="716" width="760" height="48" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.3"/>
+  <text x="648" y="736" text-anchor="middle" class="msg">If tool results or queued messages need another model request, the loop starts another turn (step 4).</text>
+  <text x="648" y="753" text-anchor="middle" class="msg">Otherwise the run ends. Abort stops the run and returns queued messages to the editor.</text>
+
+  <text x="40" y="806" class="note">Compaction happens during context preparation (before step 4) when the projected context exceeds the model window minus reserve tokens.</text>
+</svg>

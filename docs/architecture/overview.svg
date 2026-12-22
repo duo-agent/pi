@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="880" viewBox="0 0 1200 880" role="img" aria-labelledby="title desc">
+  <title id="title">Pi architecture overview</title>
+  <desc id="desc">Layered view of Pi: interfaces, coding agent, agent core, capability libraries, durable runtime, and foundation packages.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif; fill: #0f172a; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .layer { font-size: 14px; font-weight: 700; fill: #475569; letter-spacing: .08em; }
+      .box-title { font-size: 16px; font-weight: 700; }
+      .box-sub { font-size: 12.5px; fill: #334155; }
+      .small { font-size: 12px; fill: #64748b; }
+      .arrow-label { font-size: 11.5px; fill: #64748b; }
+      .band { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="880" fill="#f8fafc"/>
+  <text x="40" y="48" class="title">Pi architecture at a glance</text>
+  <text x="40" y="72" class="subtitle">One agent runtime, many interfaces and providers, with an optional durable platform underneath.</text>
+
+  <!-- Interfaces -->
+  <rect x="28" y="96" width="1144" height="92" rx="14" class="band"/>
+  <text x="46" y="131" class="layer">INTERFACES</text>
+  <text x="46" y="153" class="small">same agent</text>
+  <text x="46" y="169" class="small">&amp; session</text>
+  <g>
+    <rect x="176" y="112" width="178" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="265" y="138" text-anchor="middle" class="box-title">Interactive TUI</text>
+    <text x="265" y="157" text-anchor="middle" class="box-sub">pi-tui renderer</text>
+
+    <rect x="370" y="112" width="148" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="444" y="138" text-anchor="middle" class="box-title">Print</text>
+    <text x="444" y="157" text-anchor="middle" class="box-sub">final response</text>
+
+    <rect x="534" y="112" width="148" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="608" y="138" text-anchor="middle" class="box-title">JSON events</text>
+    <text x="608" y="157" text-anchor="middle" class="box-sub">JSONL stream</text>
+
+    <rect x="698" y="112" width="178" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="787" y="138" text-anchor="middle" class="box-title">RPC</text>
+    <text x="787" y="157" text-anchor="middle" class="box-sub">JSONL stdin/stdout</text>
+
+    <rect x="892" y="112" width="258" height="58" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="1021" y="138" text-anchor="middle" class="box-title">TypeScript SDK</text>
+    <text x="1021" y="157" text-anchor="middle" class="box-sub">in-process AgentSession</text>
+  </g>
+
+  <line x1="600" y1="188" x2="600" y2="214" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- coding-agent -->
+  <rect x="28" y="218" width="1144" height="136" rx="14" class="band"/>
+  <text x="46" y="253" class="layer">CODING</text>
+  <text x="46" y="271" class="layer">AGENT</text>
+  <text x="46" y="291" class="small">pi-coding-agent</text>
+  <g>
+    <rect x="176" y="238" width="222" height="96" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+    <text x="287" y="265" text-anchor="middle" class="box-title">AgentSession</text>
+    <text x="287" y="285" text-anchor="middle" class="box-sub">owns one conversation: model,</text>
+    <text x="287" y="302" text-anchor="middle" class="box-sub">tools, queues, compaction,</text>
+    <text x="287" y="319" text-anchor="middle" class="box-sub">extension runtime</text>
+
+    <rect x="414" y="238" width="214" height="96" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+    <text x="521" y="265" text-anchor="middle" class="box-title">SessionManager</text>
+    <text x="521" y="285" text-anchor="middle" class="box-sub">entry tree, active branch,</text>
+    <text x="521" y="302" text-anchor="middle" class="box-sub">JSONL persistence, fork,</text>
+    <text x="521" y="319" text-anchor="middle" class="box-sub">branch navigation</text>
+
+    <rect x="644" y="238" width="222" height="96" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+    <text x="755" y="265" text-anchor="middle" class="box-title">Context assembly</text>
+    <text x="755" y="285" text-anchor="middle" class="box-sub">system prompt, context files,</text>
+    <text x="755" y="302" text-anchor="middle" class="box-sub">skills, templates, selected files,</text>
+    <text x="755" y="319" text-anchor="middle" class="box-sub">compaction projection</text>
+
+    <rect x="882" y="238" width="268" height="96" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+    <text x="1016" y="265" text-anchor="middle" class="box-title">Tools &amp; extensions</text>
+    <text x="1016" y="285" text-anchor="middle" class="box-sub">read, bash/powershell, edit, write,</text>
+    <text x="1016" y="302" text-anchor="middle" class="box-sub">ls/find/grep, extension tools, hooks,</text>
+    <text x="1016" y="319" text-anchor="middle" class="box-sub">MCP servers, sandboxed code mode</text>
+  </g>
+
+  <line x1="600" y1="354" x2="600" y2="380" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- agent core -->
+  <rect x="28" y="384" width="1144" height="112" rx="14" class="band"/>
+  <text x="46" y="419" class="layer">AGENT</text>
+  <text x="46" y="437" class="layer">CORE</text>
+  <text x="46" y="457" class="small">pi-agent-core</text>
+  <g>
+    <rect x="176" y="400" width="232" height="80" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+    <text x="292" y="427" text-anchor="middle" class="box-title">Agent / Agent loop</text>
+    <text x="292" y="447" text-anchor="middle" class="box-sub">turn lifecycle, tool execution,</text>
+    <text x="292" y="464" text-anchor="middle" class="box-sub">queue modes, abort signal</text>
+
+    <rect x="424" y="400" width="222" height="80" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+    <text x="535" y="427" text-anchor="middle" class="box-title">Context pipeline</text>
+    <text x="535" y="447" text-anchor="middle" class="box-sub">transformContext →</text>
+    <text x="535" y="464" text-anchor="middle" class="box-sub">convertToLlm → LLM messages</text>
+
+    <rect x="662" y="400" width="222" height="80" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+    <text x="773" y="427" text-anchor="middle" class="box-title">Event stream</text>
+    <text x="773" y="447" text-anchor="middle" class="box-sub">agent / turn / message /</text>
+    <text x="773" y="464" text-anchor="middle" class="box-sub">tool events to every interface</text>
+
+    <rect x="900" y="400" width="250" height="80" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>
+    <text x="1025" y="427" text-anchor="middle" class="box-title">Transport abstraction</text>
+    <text x="1025" y="447" text-anchor="middle" class="box-sub">StreamFn / Proxy / custom</text>
+    <text x="1025" y="464" text-anchor="middle" class="box-sub">streaming transports</text>
+  </g>
+
+  <line x1="600" y1="496" x2="600" y2="522" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- capability packages -->
+  <rect x="28" y="526" width="1144" height="122" rx="14" class="band"/>
+  <text x="46" y="561" class="layer">CAPABILITY</text>
+  <text x="46" y="579" class="layer">PACKAGES</text>
+  <g>
+    <rect x="176" y="542" width="230" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="291" y="569" text-anchor="middle" class="box-title">pi-ai</text>
+    <text x="291" y="588" text-anchor="middle" class="box-sub">providers, model catalog, auth,</text>
+    <text x="291" y="605" text-anchor="middle" class="box-sub">streaming, tool calls, thinking,</text>
+    <text x="291" y="622" text-anchor="middle" class="box-sub">images, token/cost telemetry</text>
+
+    <rect x="422" y="542" width="220" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="532" y="569" text-anchor="middle" class="box-title">pi-mcp</text>
+    <text x="532" y="588" text-anchor="middle" class="box-sub">standalone MCP client:</text>
+    <text x="532" y="605" text-anchor="middle" class="box-sub">transports, OAuth, protocol,</text>
+    <text x="532" y="622" text-anchor="middle" class="box-sub">schemas, result limits</text>
+
+    <rect x="658" y="542" width="230" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="773" y="569" text-anchor="middle" class="box-title">pi-codemode</text>
+    <text x="773" y="588" text-anchor="middle" class="box-sub">QuickJS-WASI sandbox:</text>
+    <text x="773" y="605" text-anchor="middle" class="box-sub">JavaScript whose only capability</text>
+    <text x="773" y="622" text-anchor="middle" class="box-sub">is calling injected tools</text>
+
+    <rect x="904" y="542" width="246" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="1027" y="569" text-anchor="middle" class="box-title">pi-tui</text>
+    <text x="1027" y="588" text-anchor="middle" class="box-sub">terminal UI library with</text>
+    <text x="1027" y="605" text-anchor="middle" class="box-sub">differential rendering, editor,</text>
+    <text x="1027" y="622" text-anchor="middle" class="box-sub">components, keybindings</text>
+  </g>
+
+  <line x1="600" y1="648" x2="600" y2="674" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- durable stack -->
+  <rect x="28" y="678" width="1144" height="112" rx="14" class="band"/>
+  <text x="46" y="713" class="layer">DURABLE</text>
+  <text x="46" y="731" class="layer">STACK</text>
+  <text x="46" y="751" class="small">optional platform</text>
+  <g>
+    <rect x="176" y="694" width="300" height="80" rx="10" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="1.5"/>
+    <text x="326" y="721" text-anchor="middle" class="box-title">pi-durable</text>
+    <text x="326" y="740" text-anchor="middle" class="box-sub">Harness, conversations, immutable entries,</text>
+    <text x="326" y="756" text-anchor="middle" class="box-sub">commits, durable tasks, persistence &amp; resume</text>
+
+    <rect x="492" y="694" width="300" height="80" rx="10" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="1.5"/>
+    <text x="642" y="721" text-anchor="middle" class="box-title">chord</text>
+    <text x="642" y="740" text-anchor="middle" class="box-sub">cross-process objects, hosts/facets, references,</text>
+    <text x="642" y="756" text-anchor="middle" class="box-sub">documents, store, links, live queries, hot reload</text>
+
+    <rect x="808" y="694" width="342" height="80" rx="10" fill="#fdf2f8" stroke="#f9a8d4" stroke-width="1.5"/>
+    <text x="979" y="721" text-anchor="middle" class="box-title">pi-env</text>
+    <text x="979" y="740" text-anchor="middle" class="box-sub">SSH-deployed daemon + ExecutionEnv client</text>
+    <text x="979" y="756" text-anchor="middle" class="box-sub">for remote file, process, terminal, and watch work</text>
+  </g>
+
+  <!-- foundation -->
+  <rect x="176" y="812" width="974" height="46" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="663" y="840" text-anchor="middle" class="box-title">Foundation across layers: pi-schema (JSON Schema validation) · pi-telemetry (vendor-neutral spans &amp; metrics)</text>
+</svg>
