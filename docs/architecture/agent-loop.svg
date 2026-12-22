@@ -66,9 +66,9 @@
   <text x="970" y="536" text-anchor="middle" class="box-sub">before/after tool hooks · extension tool handlers</text>
   <text x="970" y="554" text-anchor="middle" class="box-sub">each result appended as a tool-result message</text>
 
-  <!-- loop back from tools -->
-  <path d="M 970 490 L 970 452 L 820 452 L 820 224 L 816 224" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-loop)"/>
-  <text x="900" y="444" text-anchor="middle" class="label" fill="#0f766e">next turn: send tool results</text>
+  <!-- loop back from tools: one clean 90-degree turn -->
+  <path d="M 840 490 L 840 234 Q 840 224 830 224 L 816 224" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-loop)"/>
+  <text x="852" y="360" text-anchor="start" class="label" fill="#0f766e">next turn: send tool results</text>
 
   <!-- Decision 1 no -> Decision 2 -->
   <line x1="570" y1="592" x2="570" y2="622" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
@@ -79,7 +79,7 @@
   <text x="570" y="701" text-anchor="middle" class="box-sub">does the run need another model request?</text>
 
   <!-- decision2 yes loop left -->
-  <path d="M 392 686 L 292 686 L 292 224 L 324 224" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-loop)"/>
+  <path d="M 392 686 L 302 686 Q 292 686 292 676 L 292 234 Q 292 224 302 224 L 324 224" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-loop)"/>
   <text x="252" y="676" text-anchor="middle" class="label" fill="#0f766e">yes</text>
 
   <!-- decision2 no -> end -->

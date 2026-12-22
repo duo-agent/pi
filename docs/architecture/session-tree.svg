@@ -70,10 +70,10 @@
   <line x1="226" y1="478" x2="226" y2="504" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-active)"/>
   <line x1="226" y1="566" x2="226" y2="596" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-active)"/>
 
-  <path d="M 348 283 C 390 283 390 367 410 367" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 348 283 L 373 283 Q 381 283 381 291 L 381 359 Q 381 367 389 367 L 408 367" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
   <line x1="516" y1="394" x2="516" y2="420" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
 
-  <text x="388" y="304" class="label">continue from e1</text>
+  <text x="414" y="326" class="label">continue from e1</text>
 
   <!-- JSONL snippet -->
   <rect x="58" y="676" width="560" height="34" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
